@@ -1,0 +1,9 @@
+body{margin:0;background:#0d0c0b;color:#f5efe3;font:17px/1.7 'Segoe UI',system-ui,sans-serif}
+header{padding:16px 20px;border-bottom:1px solid #2e2a22}
+header a{font:800 22px Georgia,serif;text-decoration:none;color:#f5efe3}
+header i{font-style:normal;color:#e1b45a}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:32px;line-height:1.2;margin:0 0 6px}
+h2{font-size:19px;margin:30px 0 6px;color:#f3d89a}
+p{margin:0 0 12px;color:#d6cdbd}
+.upd{color:#9d9585;font-size:14px}
