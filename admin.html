@@ -32,8 +32,9 @@ svg text{fill:var(--soft);font-size:11px}
 .bar2{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--bg);border-top:1px solid var(--line);padding:14px 0;margin-top:16px}
 .btn-p{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:700}.btn-p:hover{background:#f3d89a}
 .ok{color:var(--ok);font-size:14px}.path{font-size:14px;color:var(--soft);line-height:1.9}.path code{background:#26221a;color:var(--ink);padding:2px 6px;border-radius:5px}
+.rf{padding:3px 8px;font-size:12px;margin-left:6px}.it2{padding:2px 0}
 </style></head><body>
-<header><a class="logo" href="/">AM<i>.</i></a><h1>Painel do funil</h1><nav class="tabs" role="tablist"><button role="tab" data-tab="m" aria-selected="true">Métricas</button><button role="tab" data-tab="e" aria-selected="false">Editar funil</button></nav><span class="sp"></span>
+<header><a class="logo" href="/">AM<i>.</i></a><h1>Painel do funil</h1><nav class="tabs" role="tablist"><button role="tab" data-tab="m" aria-selected="true">Métricas</button><button role="tab" data-tab="c" aria-selected="false">Clientes e leads</button><button role="tab" data-tab="e" aria-selected="false">Editar funil</button></nav><span class="sp"></span>
 <span id="mctl"><select id="src" aria-label="Fonte de dados"><option value="sim">Dados simulados (14 dias)</option><option value="local">Meus testes neste navegador</option></select>
 <select id="range" aria-label="Período"><option value="14">14 dias</option><option value="7">7 dias</option><option value="1">Hoje</option></select>
 <button id="clear" hidden>Limpar testes</button></span></header>
@@ -49,6 +50,13 @@ svg text{fill:var(--soft);font-size:11px}
  <div class="card"><h2>Vendas por origem (UTM)</h2><table id="utm"></table></div>
 </div>
 <div class="card"><h2>Últimos eventos</h2><table id="events"></table></div>
+</main>
+<main id="tab-c" hidden>
+<p class="note">Pedidos e contatos feitos neste navegador (modo demonstração). Na versão real, chegam pela plataforma de pagamento e ficam no banco de dados.</p>
+<section class="kpis" id="c-kpis"></section>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><input id="c-q" type="search" placeholder="Buscar por nome, e-mail ou pedido" aria-label="Buscar" style="flex:1;min-width:220px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit"><button id="c-exp-o">Exportar pedidos (CSV)</button><button id="c-exp-l">Exportar leads (CSV)</button></div>
+<div class="card" style="margin-bottom:16px;overflow-x:auto"><h2>Pedidos</h2><table id="c-orders"></table></div>
+<div class="card" style="overflow-x:auto"><h2>Leads</h2><table id="c-leads"></table></div>
 </main>
 <main id="tab-e" class="ed" hidden>
 <p class="note">As alterações valem para este navegador (modo demonstração). Na versão real, ficam salvas no servidor com histórico de quem alterou.</p>
@@ -153,6 +161,36 @@ $('e-save').onclick=function(){var b=read(),bad=[];if(!(b.price>0))bad.push('pre
  fill();msg('Publicado: '+d.length+(d.length>1?' alterações.':' alteração.'))};
 $('e-reset').onclick=function(){if(!confirm('Voltar todos os textos, preços e caminhos ao padrão?'))return;localStorage.removeItem('am_config');var a=JSON.parse(localStorage.getItem('am_audit')||'[]');a.push({ts:Date.now(),what:'Configuração restaurada ao padrão'});localStorage.setItem('am_audit',JSON.stringify(a));fill();msg('Padrão restaurado.')};
 document.addEventListener('change',function(e){if(e.target.closest('#tab-e'))path(read())});
-document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){var t=b.dataset.tab;document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b)});$('tab-m').hidden=t!=='m';$('tab-e').hidden=t!=='e';$('mctl').hidden=t!=='m';if(t==='e')fill()}});
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){var t=b.dataset.tab;document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b)});$('tab-m').hidden=t!=='m';$('tab-e').hidden=t!=='e';$('tab-c').hidden=t!=='c';if(t==='c')drawC();$('mctl').hidden=t!=='m';if(t==='e')fill()}});
+
+/* ===== clientes e leads ===== */
+function getL(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}
+function dt(t){return new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}
+function src(u){u=u||{};return u.utm_source?esc(u.utm_source)+(u.utm_campaign?' / '+esc(u.utm_campaign):''):'(direto)'}
+var ST={paid:['Pago','var(--ok)'],pending:['Pix pendente','var(--gold)'],refunded:['Reembolsado','var(--bad)'],partial:['Reembolso parcial','var(--gold)']};
+function ostatus(o){if(o.status==='pending')return 'pending';var r=o.items.filter(function(i){return i.refunded}).length;return !r?'paid':r===o.items.length?'refunded':'partial'}
+function drawC(){var q=($('c-q').value||'').toLowerCase(),O=getL('am_orders').slice().reverse(),C=getL('am_contacts').slice().reverse();
+ var match=function(x){return !q||((x.name||'')+' '+(x.email||'')+' '+(x.id||'')).toLowerCase().indexOf(q)>=0};
+ var paid=0,refd=0;O.forEach(function(o){if(o.status!=='paid')return;o.items.forEach(function(i){i.refunded?refd+=i.p:paid+=i.p})});
+ var buyers={};O.forEach(function(o){if(o.status==='paid')buyers[(o.email||'').toLowerCase()]=1});
+ var conv=C.filter(function(c){return buyers[(c.email||'').toLowerCase()]}).length;
+ $('c-kpis').innerHTML=[['Clientes',Object.keys(buyers).length],['Pedidos',O.length],['Receita líquida',BRL(paid)],['Reembolsado',BRL(refd)],['Leads',C.length],['Leads que compraram',C.length?Math.round(conv/C.length*100)+'%':'—']].map(function(k){return '<div class="k"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>'}).join('');
+ var Of=O.filter(match);
+ $('c-orders').innerHTML=Of.length?'<tr><th>Data</th><th>Pedido</th><th>Cliente</th><th>Origem</th><th>Itens</th><th class="r">Total</th><th>Status</th></tr>'+Of.map(function(o){var s=ST[ostatus(o)],tot=o.items.reduce(function(a,i){return a+(i.refunded?0:i.p)},0);
+  return '<tr><td style="white-space:nowrap">'+dt(o.ts)+'</td><td>'+esc(o.id)+'</td><td>'+esc(o.name||'—')+'<br><small style="color:var(--soft)">'+esc(o.email||'')+'</small></td><td>'+src(o.utm)+'</td><td>'+o.items.map(function(i){return '<div class="it2"'+(i.refunded?' style="text-decoration:line-through;color:var(--soft)"':'')+'>'+esc(i.name)+' · '+BRL(i.p)+(o.status==='paid'&&!i.refunded?' <button class="rf" data-o="'+esc(o.id)+'" data-k="'+esc(i.key)+'">Reembolsar</button>':'')+'</div>'}).join('')+'</td><td class="r">'+BRL(tot)+'</td><td style="color:'+s[1]+';white-space:nowrap">'+s[0]+'</td></tr>'}).join('')
+  :'<tr><td class="empty">'+(q?'Nenhum pedido encontrado.':'Nenhum pedido ainda. Faça uma compra de teste no site e volte aqui.')+'</td></tr>';
+ var Cf=C.filter(match);
+ $('c-leads').innerHTML=Cf.length?'<tr><th>Data</th><th>Nome</th><th>E-mail</th><th>Captado em</th><th>Origem</th><th>Consentimento</th><th>Comprou?</th></tr>'+Cf.map(function(c){return '<tr><td style="white-space:nowrap">'+dt(c.ts)+'</td><td>'+esc(c.name||'')+'</td><td>'+esc(c.email||'')+'</td><td>'+esc(c.source||'')+'<br><small style="color:var(--soft)">'+esc(c.detail||'')+'</small></td><td>'+src(c.utm)+'</td><td>'+(c.consent?'Sim':'Não')+'</td><td>'+(buyers[(c.email||'').toLowerCase()]?'<span style="color:var(--ok)">Sim</span>':'Não')+'</td></tr>'}).join('')
+  :'<tr><td class="empty">'+(q?'Nenhum lead encontrado.':'Nenhum lead ainda. Faça o quiz ou uma página de captura e volte aqui.')+'</td></tr>'}
+document.addEventListener('click',function(e){var b=e.target.closest('.rf');if(!b)return;var L=getL('am_orders'),o=L.find(function(x){return x.id===b.dataset.o});if(!o)return;var it=o.items.find(function(i){return i.key===b.dataset.k});
+ if(!confirm('Reembolsar "'+it.name+'" ('+BRL(it.p)+') do pedido '+o.id+'? O acesso a este item será retirado; os demais continuam liberados.'))return;
+ it.refunded=true;localStorage.setItem('am_orders',JSON.stringify(L));
+ var ev=getL('am_events');ev.push({ts:Date.now(),sid:'admin',event:'Refund',order:o.id,item:it.key,value:-it.p});localStorage.setItem('am_events',JSON.stringify(ev));
+ var a=getL('am_audit');a.push({ts:Date.now(),what:'Reembolso: '+it.name+' ('+BRL(it.p)+') do pedido '+o.id});localStorage.setItem('am_audit',JSON.stringify(a));drawC()});
+function csv(rows){return rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')}).join('\n')}
+function dl(name,txt){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv'}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
+$('c-exp-o').onclick=function(){dl('pedidos.csv',csv([['data','pedido','nome','email','metodo','status','item','valor','reembolsado','utm_source','utm_campaign']].concat([].concat.apply([],getL('am_orders').map(function(o){return o.items.map(function(i){return [new Date(o.ts).toISOString(),o.id,o.name,o.email,o.method,o.status,i.name,i.p,i.refunded?'sim':'nao',(o.utm||{}).utm_source,(o.utm||{}).utm_campaign]})})))))};
+$('c-exp-l').onclick=function(){dl('leads.csv',csv([['data','nome','email','origem','detalhe','consentimento','utm_source','utm_campaign']].concat(getL('am_contacts').map(function(c){return [new Date(c.ts).toISOString(),c.name,c.email,c.source,c.detail,c.consent?'sim':'nao',(c.utm||{}).utm_source,(c.utm||{}).utm_campaign]}))))};
+$('c-q').oninput=drawC;
 </script>
 </body></html>

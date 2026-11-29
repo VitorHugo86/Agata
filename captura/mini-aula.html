@@ -31,6 +31,6 @@ document.getElementById('f').onsubmit=function(ev){ev.preventDefault();var n=doc
  if(!n){er.textContent='Informe seu primeiro nome.';document.getElementById('n').focus();return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){er.textContent='Confira o e-mail: parece que falta algo.';document.getElementById('m').focus();return}
  if(!document.getElementById('c').checked){er.textContent='Marque a autorização para receber o material por e-mail.';return}
- sessionStorage.setItem('am_name',n);amTrack('Lead',{source:'captura',material:'mini-aula'});location.href='/materiais/mini-aula'+location.search};
+ sessionStorage.setItem('am_name',n);amContact({name:n,email:m,source:'Captura',detail:'Mini-aula: o que ele sente e não consegue dizer'});amTrack('Lead',{source:'captura',material:'mini-aula'});location.href='/materiais/mini-aula'+location.search};
 </script>
 <footer><a href="/termos">Termos de uso</a> · <a href="/privacidade">Privacidade</a><br>Conteúdo educativo.<br>© 2026 Ágata Mazzadryl</footer></body></html>

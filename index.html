@@ -746,6 +746,11 @@ function route(){
   if(v==='biblioteca')initLib();
 }
 addEventListener('hashchange',route);
+/* pedidos (modo demonstração: guardados no navegador, lidos pelo painel /admin) */
+function saveOrder(st){try{var L=JSON.parse(localStorage.getItem('am_orders')||'[]'),i=L.findIndex(function(o){return o.id===O.id}),prev=i>=0?L[i]:{};
+  var o={id:O.id,ts:prev.ts||Date.now(),name:O.name,email:O.email,method:O.pm,status:st,utm:UTM,items:O.items.map(function(x){var old=(prev.items||[]).find(function(y){return y.key===x[2]});return {name:x[0],p:x[1],key:x[2],refunded:!!(old&&old.refunded)}})};
+  if(i>=0)L[i]=o;else L.push(o);localStorage.setItem('am_orders',JSON.stringify(L.slice(-500)))}catch(e){}}
+function refundedKeys(){try{var o=JSON.parse(localStorage.getItem('am_orders')||'[]').find(function(x){return x.id===O.id});return o?o.items.filter(function(x){return x.refunded}).map(function(x){return x.key}):[]}catch(e){return []}}
 function total(){return O.items.reduce(function(a,i){return a+i[1]},0)}
 /* checkout */
 var ckDone=false;
@@ -763,12 +768,12 @@ function initCk(){
     var ok=['email','email2','name'].map(chk).every(Boolean);
     if(!ok){m.innerHTML='<div class="msg bad">Confira os campos marcados em vermelho.</div>';var f=document.querySelector('[aria-invalid="true"]');if(f)f.focus();return}
     O.email=$('f-email').value.trim();O.name=$('f-name').value.trim().split(/\s+/)[0];
-    O.items=[['O Segredo da Mente Masculina',PRICE]];if(O.bump){O.items.push(['Guia de Mensagens Prontas',BUMP]);O.owned.bump=1}
+    O.items=[['O Segredo da Mente Masculina',PRICE,'main']];if(O.bump){O.items.push(['Guia de Mensagens Prontas',BUMP,'bump']);O.owned.bump=1}
     var b=$('ck-pay');b.classList.add('busy');b.firstChild.textContent='Processando pagamento…';
     setTimeout(function(){b.classList.remove('busy');b.firstChild.textContent='Finalizar compra';
       if(false){m.innerHTML='<div class="msg bad">O banco recusou o cartão e nada foi cobrado. Tente outro cartão ou pague com Pix.</div>';return}
-      if(O.pm==='pix'){amTrack('PaymentPending',{value:total()});location.hash='pix'}
-      else{amTrack('Purchase',{value:total(),order:O.id});location.hash='u1'}},1300)});
+      if(O.pm==='pix'){saveOrder('pending');amTrack('PaymentPending',{value:total()});location.hash='pix'}
+      else{saveOrder('paid');amTrack('Purchase',{value:total(),order:O.id});location.hash='u1'}},1300)});
   amTrack('InitiateCheckout',{value:PRICE});
 }
 /* pix */
@@ -778,7 +783,7 @@ function initPix(){
   var s=1800;clearInterval(pixT);pixT=setInterval(function(){s--;$('pix-t').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
   $('pix-copy').onclick=function(){var c=$('pix-code').textContent,b=this;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(function(){b.textContent='Copiado!'},function(){b.textContent='Selecione e copie'})};
   /* Pix: acesso e Purchase só após confirmação. Upsell de 1 clique não se aplica ao Pix. */
-  $('pix-ok').onclick=function(){clearInterval(pixT);amTrack('Purchase',{value:total(),order:O.id,method:'pix'});location.hash='obrigado'};
+  $('pix-ok').onclick=function(){clearInterval(pixT);saveOrder('paid');amTrack('Purchase',{value:total(),order:O.id,method:'pix'});location.hash='obrigado'};
 }
 /* oferta extra */
 function initUp(id){
@@ -792,7 +797,7 @@ function initUp(id){
   $('up-no').textContent=f.noLabel;
   var k=$('up-k');k.innerHTML='';f.k.forEach(function(w,i){var s=document.createElement('span');if(/^\*/.test(w)){s.className='hl';w=w.replace(/\*/g,'')}s.textContent=w;k.appendChild(s);setTimeout(function(){s.classList.add('on')},300+i*160)});
   var p=0;clearInterval(upT);upT=setInterval(function(){p=Math.min(100,p+1.5);$('up-bar').style.width=p+'%';if(p>=100)clearInterval(upT)},200);
-  $('up-yes').onclick=function(){O.items.push([f.name,f.p]);O.owned[f.key]=1;amTrack(f.type==='upsell'?'UpsellPurchase':'DownsellPurchase',{offer:id,value:f.p,order:O.id});location.hash=f.yes};
+  $('up-yes').onclick=function(){O.items.push([f.name,f.p,f.key]);O.owned[f.key]=1;saveOrder('paid');amTrack(f.type==='upsell'?'UpsellPurchase':'DownsellPurchase',{offer:id,value:f.p,order:O.id});location.hash=f.yes};
   $('up-no').onclick=function(){amTrack('OfferDecline',{offer:id});location.hash=f.no};
 }
 /* obrigado */
@@ -807,9 +812,11 @@ function initTy(){
 var MODS=['Por que ele se afasta','O que ele precisa e não diz','A linguagem da segurança','Mensagens que aproximam','Quando dar espaço','Conversas difíceis sem briga','O padrão que se repete'];
 var tab='livro',mod=2,audT=null,aPos=0;
 function initLib(){
+  /* reembolso revoga só o acesso correspondente (estratégia, seção 10) */
+  var rf=refundedKeys();rf.forEach(function(k){delete O.owned[k]});var mainOff=rf.indexOf('main')>=0;
   $('lib-name').textContent=O.name||'querida';$('lib-av').textContent=(O.name||'V')[0].toUpperCase();
   var S=[['main','Livro · 17 módulos','O Segredo da Mente Masculina','#c99a3c',28],['audio','Audiobook','Na voz da Ágata','#3a2d17',12],['work','Workbook','7 dias para a proximidade','#c9431f',14],['bonus','Bônus','Guia de mensagens','#6b5120',0]];
-  if(O.owned.bump)S.push(['bump','Extra','Mensagens Prontas','#5c4318',0]);
+  if(mainOff)S=[];if(O.owned.bump)S.push(['bump','Extra','Mensagens Prontas','#5c4318',0]);
   var bought=Object.keys(OFFERS).filter(function(id){return O.owned[OFFERS[id].key]}).map(function(id){return OFFERS[id]}).filter(function(f,i,a){return a.findIndex(function(x){return x.key===f.key})===i});
   bought.forEach(function(f){S.push([f.key,f.type==='upsell'?'Extra':'Bônus',f.name,f.cv[0][1],0])});
   if(!O.owned.guias&&!O.owned.guias2&&!O.owned.afast)S.push(['lock','Guias','3 Guias Aplicados','#2a2114',-1]);

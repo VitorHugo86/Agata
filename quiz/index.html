@@ -100,7 +100,7 @@ $('lf').onsubmit=function(e){e.preventDefault();var n=$('ln').value.trim(),em=$(
  if(!n){$('lerr').textContent='Informe seu primeiro nome.';$('ln').focus();return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$('lerr').textContent='Confira o e-mail: parece que falta algo.';$('le').focus();return}
  if(!$('lc').checked){$('lerr').textContent='Marque a autorização para receber o resultado por e-mail, ou pule esta etapa.';return}
- name=n;amTrack('Lead',{source:'quiz',profile:profile});result()};
+ name=n;amContact({name:n,email:em,source:'Quiz',detail:R[profile].name});amTrack('Lead',{source:'quiz',profile:profile});result()};
 $('lskip').onclick=function(){result()};
 amTrack('PageView',{page:'quiz'});
 </script></body></html>
