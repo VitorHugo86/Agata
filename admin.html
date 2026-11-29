@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel · Ágata Mazzadryl</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#0d0c0b;--card:#16140f;--line:#2e2a22;--ink:#f5efe3;--soft:#9d9585;--gold:#e1b45a;--ok:#7fc79a;--bad:#e08a7a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Segoe UI',system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line)}
+header a.logo{font:800 22px Georgia,serif;color:var(--ink);text-decoration:none}header i{font-style:normal;color:var(--gold)}
+header h1{font-size:16px;font-weight:600;margin:0;color:var(--soft)}.sp{flex:1}
+select,button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:var(--gold)}
+main{max-width:1180px;margin:0 auto;padding:24px}
+.note{color:var(--soft);font-size:13px;margin:0 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.k,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.k span{color:var(--soft);font-size:13px}.k b{display:block;font-size:26px;font-variant-numeric:tabular-nums;margin-top:4px}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+h2{font-size:15px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}td.r,th.r{text-align:right}
+.bar{height:8px;background:#26221a;border-radius:4px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--gold)}
+#funnel>div{display:flex;align-items:center;gap:10px;margin-bottom:10px}#funnel span{width:120px;color:var(--soft);font-size:13px}#funnel .bar{flex:1;height:22px}#funnel b{width:90px;text-align:right;font-variant-numeric:tabular-nums}
+svg text{fill:var(--soft);font-size:11px}
+.empty{color:var(--soft);padding:20px 0;text-align:center}
+</style></head><body>
+<header><a class="logo" href="/">AM<i>.</i></a><h1>Painel do funil</h1><span class="sp"></span>
+<select id="src" aria-label="Fonte de dados"><option value="sim">Dados simulados (14 dias)</option><option value="local">Meus testes neste navegador</option></select>
+<select id="range" aria-label="Período"><option value="14">14 dias</option><option value="7">7 dias</option><option value="1">Hoje</option></select>
+<button id="clear" hidden>Limpar testes</button></header>
+<main>
+<p class="note" id="note"></p>
+<section class="kpis" id="kpis"></section>
+<div class="grid">
+ <div class="card"><h2>Faturamento por dia</h2><div id="chart"></div></div>
+ <div class="card funnel"><h2>Funil principal</h2><div id="funnel"></div></div>
+</div>
+<div class="grid">
+ <div class="card"><h2>Ofertas (upsell e downsell)</h2><table id="offers"></table></div>
+ <div class="card"><h2>Vendas por origem (UTM)</h2><table id="utm"></table></div>
+</div>
+<div class="card"><h2>Últimos eventos</h2><table id="events"></table></div>
+</main>
+<script>
+var OFF={u1:['Upsell 1 · 3 Guias',197],d1:['Downsell 1 · 3 Guias',147],d2:['Downsell 2 · 2 Guias',97],d3:['Downsell 3 · Afastamento',47],u2:['Upsell 2 · Manual',97],d4:['Downsell 4 · Manual essencial',37],u3:['Upsell 3 · 30 Dias',67]};
+var FLOW={u1:['u2','d1'],d1:['u2','d2'],d2:['u2','d3'],d3:['u2','u2'],u2:['u3','d4'],d4:['u3','u3'],u3:[null,null]};
+var TAKE={u1:.22,d1:.18,d2:.15,d3:.2,u2:.25,d4:.2,u3:.3};
+var BRL=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+var $=function(i){return document.getElementById(i)};
+function rng(seed){return function(){seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
+function simulate(){var r=rng(42),ev=[],now=Date.now(),day=864e5,srcs=[['facebook','vsl-frio'],['facebook','remarketing'],['instagram','stories'],['google','busca'],['(direto)','']];
+ for(var d=13;d>=0;d--){var visits=Math.round(380+r()*260+(13-d)*12);
+  for(var v=0;v<visits;v++){var ts=now-d*day-Math.floor(r()*day*(d?1:.6)),sid='s'+d+'_'+v,s=srcs[Math.floor(Math.pow(r(),1.4)*srcs.length)],base={sid:sid,utm_source:s[0],utm_campaign:s[1]};
+   var push=function(e,x){ev.push(Object.assign({ts:ts+=Math.floor(r()*90e3),event:e},base,x||{}))};
+   push('PageView',{page:'vsl'});if(r()>.16)continue;push('InitiateCheckout',{value:97});if(r()>.38)continue;
+   var bump=r()<.32,val=97+(bump?27:0),pix=r()<.35;
+   if(pix){push('PaymentPending',{value:val,method:'pix'});if(r()<.72)push('Purchase',{value:val,method:'pix',bump:bump});continue}
+   push('Purchase',{value:val,method:'card',bump:bump});var o='u1';
+   while(o){push('OfferView',{offer:o,price:OFF[o][1]});if(r()<TAKE[o]){push(o[0]==='u'?'UpsellPurchase':'DownsellPurchase',{offer:o,value:OFF[o][1]});o=FLOW[o][0]}else{push('OfferDecline',{offer:o});o=FLOW[o][1]}}
+  }}return ev.sort(function(a,b){return a.ts-b.ts})}
+var SIM=simulate();
+function load(){var src=$('src').value,ev=src==='sim'?SIM:JSON.parse(localStorage.getItem('am_events')||'[]'),days=+$('range').value,start=new Date();start.setHours(0,0,0,0);start=start.getTime()-(days-1)*864e5;
+ $('clear').hidden=src!=='local';
+ $('note').textContent=src==='sim'?'Modo demonstração: números gerados para visualizar o painel. Nenhum dado real.':'Eventos gravados quando você navega pelo funil neste navegador ('+ev.length+' no total).';
+ render(ev.filter(function(e){return e.ts>=start}),days,start)}
+function render(ev,days,start){
+ var c={},rev=0,front=0,orders={},bumps=0,sales=0,sess={};
+ ev.forEach(function(e){c[e.event]=(c[e.event]||0)+1;if(e.event==='PageView')sess[e.sid]=1;
+  if(e.event==='Purchase'){sales++;front+=e.value||0;rev+=e.value||0;orders[e.sid]=(orders[e.sid]||0)+(e.value||0);if(e.bump)bumps++}
+  if(/(Up|Down)sellPurchase/.test(e.event)){rev+=e.value||0;orders[e.sid]=(orders[e.sid]||0)+(e.value||0)}});
+ var visits=Object.keys(sess).length,ic=c.InitiateCheckout||0,pct=function(a,b){return b?(a/b*100).toFixed(1).replace('.',',')+'%':'—'};
+ $('kpis').innerHTML=[['Visitantes',visits.toLocaleString('pt-BR')],['Checkouts iniciados',ic.toLocaleString('pt-BR')],['Vendas',sales.toLocaleString('pt-BR')],['Conversão da página',pct(sales,visits)],['Faturamento',BRL(rev)],['Ticket médio',sales?BRL(rev/sales):'—'],['Order bump',pct(bumps,sales)],['Receita de ofertas',BRL(rev-front)]]
+  .map(function(k){return '<div class="k"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>'}).join('');
+ // chart
+ var by=[];for(var i=0;i<days;i++)by.push(0);ev.forEach(function(e){if(e.event==='Purchase'||/sellPurchase/.test(e.event)){var i=Math.floor((e.ts-start)/864e5);if(by[i]!=null)by[i]+=e.value||0}});
+ var mx=Math.max.apply(null,by)||1,W=640,H=200,bw=W/days;
+ $('chart').innerHTML=rev?'<svg viewBox="0 0 '+W+' '+(H+24)+'" width="100%" role="img" aria-label="Faturamento por dia">'+by.map(function(v,i){var h=v/mx*(H-20),d=new Date(start+i*864e5);return '<rect x="'+(i*bw+bw*.15)+'" y="'+(H-h)+'" width="'+bw*.7+'" height="'+h+'" rx="3" fill="#e1b45a"><title>'+d.toLocaleDateString('pt-BR')+': '+BRL(v)+'</title></rect><text x="'+(i*bw+bw/2)+'" y="'+(H+16)+'" text-anchor="middle">'+d.getDate()+'/'+(d.getMonth()+1)+'</text>'}).join('')+'</svg>':'<p class="empty">Sem vendas no período.</p>';
+ // funnel
+ var steps=[['Visitantes',visits],['Checkout',ic],['Pix gerado',c.PaymentPending||0],['Vendas',sales]];
+ $('funnel').innerHTML=steps.map(function(s){return '<div><span>'+s[0]+'</span><div class="bar"><i style="width:'+(visits?s[1]/visits*100:0)+'%"></i></div><b>'+s[1].toLocaleString('pt-BR')+'</b></div>'}).join('')+'<p class="note" style="margin:8px 0 0">Checkout → venda: '+pct(sales,ic)+'</p>';
+ // offers
+ var o={};Object.keys(OFF).forEach(function(k){o[k]={v:0,b:0}});ev.forEach(function(e){if(!o[e.offer])return;if(e.event==='OfferView')o[e.offer].v++;if(/sellPurchase/.test(e.event))o[e.offer].b++});
+ $('offers').innerHTML='<tr><th>Oferta</th><th class="r">Viram</th><th class="r">Compraram</th><th>Aceite</th><th class="r">Receita</th></tr>'+Object.keys(OFF).map(function(k){var x=o[k],t=x.v?x.b/x.v:0;return '<tr><td>'+OFF[k][0]+'</td><td class="r">'+x.v+'</td><td class="r">'+x.b+'</td><td><div class="bar" title="'+pct(x.b,x.v)+'"><i style="width:'+t*100+'%"></i></div> '+pct(x.b,x.v)+'</td><td class="r">'+BRL(x.b*OFF[k][1])+'</td></tr>'}).join('');
+ // utm
+ var u={},sidSrc={};ev.forEach(function(e){if(e.event==='PageView'){var s=(e.utm_source||'(direto)')+(e.utm_campaign?' / '+e.utm_campaign:'');sidSrc[e.sid]=s;u[s]=u[s]||{v:0,s:0,r:0};u[s].v++}});
+ Object.keys(orders).forEach(function(sid){var s=sidSrc[sid]||'(direto)';u[s]=u[s]||{v:0,s:0,r:0};u[s].s++;u[s].r+=orders[sid]});
+ var uk=Object.keys(u).sort(function(a,b){return u[b].r-u[a].r});
+ $('utm').innerHTML=uk.length?'<tr><th>Origem</th><th class="r">Visitas</th><th class="r">Vendas</th><th class="r">Receita</th></tr>'+uk.map(function(k){return '<tr><td>'+k.replace(/</g,'&lt;')+'</td><td class="r">'+u[k].v+'</td><td class="r">'+u[k].s+'</td><td class="r">'+BRL(u[k].r)+'</td></tr>'}).join(''):'<tr><td class="empty">Sem dados.</td></tr>';
+ // events
+ var last=ev.slice(-15).reverse();
+ $('events').innerHTML=last.length?'<tr><th>Quando</th><th>Evento</th><th>Detalhe</th><th class="r">Valor</th></tr>'+last.map(function(e){return '<tr><td>'+new Date(e.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</td><td>'+e.event+'</td><td>'+(e.offer?OFF[e.offer][0]:e.method||e.page||'')+'</td><td class="r">'+(e.value?BRL(e.value):'')+'</td></tr>'}).join(''):'<tr><td class="empty">Nenhum evento ainda. Navegue pelo funil e volte aqui.</td></tr>';
+}
+$('src').onchange=$('range').onchange=load;
+$('clear').onclick=function(){if(confirm('Apagar os eventos de teste deste navegador?')){localStorage.removeItem('am_events');load()}};
+
+load();
+</script></body></html>

@@ -716,6 +716,7 @@ var DEMO=true;
 window.dataLayer=window.dataLayer||[];
 var UTM=(function(){var q=new URLSearchParams(location.search),o={};q.forEach(function(v,k){if(/^(utm_|src|sck|fbclid|gclid)/.test(k))o[k]=v});try{if(Object.keys(o).length)sessionStorage.setItem('am_utm',JSON.stringify(o));return JSON.parse(sessionStorage.getItem('am_utm')||'{}')}catch(e){return o}})();
 window.amTrack=function(ev,data){var d=Object.assign({event:ev,funnel:FUNNEL_VERSION,demo:DEMO},UTM,data||{});window.dataLayer.push(d);
+  try{var sid=sessionStorage.getItem('am_sid')||(Date.now().toString(36)+Math.random().toString(36).slice(2,6));sessionStorage.setItem('am_sid',sid);var L=JSON.parse(localStorage.getItem('am_events')||'[]');L.push(Object.assign({ts:Date.now(),sid:sid},d));localStorage.setItem('am_events',JSON.stringify(L.slice(-2000)))}catch(e){}
   if(!DEMO&&window.fbq){var std={PageView:1,Lead:1,InitiateCheckout:1,Purchase:1};window.fbq(std[ev]?'track':'trackCustom',ev,data||{})}};
 amTrack('PageView',{page:location.hash||'vsl'});
 var VIEWS=['checkout','pix','obrigado','biblioteca'].concat(Object.keys(OFFERS));
