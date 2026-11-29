@@ -628,8 +628,10 @@ function show(i){
     if(/^_.*_$/.test(w)){c='mg';w=w.slice(1,-1)}else if(/^_/.test(w)){c='mg';w=w.slice(1)}else if(/_$/.test(w)){c='mg';w=w.slice(0,-1)}
     s.textContent=w;if(c)s.className=c;k.appendChild(s);setTimeout(function(){s.classList.add('on')},reduce?0:120*j)});
 }
+var VMS={};function vev(n,x){if(VMS[n])return;VMS[n]=1;if(window.amTrack)amTrack(n,x||{})}
 function tick(){
   if(!playing)return;t=Math.min(DUR,t+0.25);
+  vev('VideoStart');var pc=t/DUR;if(pc>=.25)vev('Video25');if(pc>=.5)vev('Video50');if(pc>=.75)vev('Video75');if(t>=PITCH)vev('PitchReached');if(t>=DUR)vev('VideoComplete');
   $('bar').style.width=smart(t)+'%';
   var idx=0;SCRIPT.forEach(function(s,i){if(t>=s[0])idx=i});if(idx!==lastIdx){lastIdx=idx;show(idx)}
   if(t>=PITCH&&!unlocked)unlock();
@@ -673,6 +675,9 @@ var BRL=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'
 /* configuração editada no painel /admin (modo demonstração: fica no navegador) */
 var CFG={};try{CFG=JSON.parse(localStorage.getItem('am_config')||'{}')}catch(e){}
 var PRICE=+CFG.price||97,BUMP=+CFG.bump||27;
+/* teste A/B do título: sorteio estável por visitante (estratégia, seção 06) */
+var VAR='A';if(CFG.ab&&CFG.ab.on&&CFG.ab.headline){try{VAR=localStorage.getItem('am_var');if(VAR!=='A'&&VAR!=='B'){VAR=Math.random()*100<(+CFG.ab.split||50)?'B':'A';localStorage.setItem('am_var',VAR)}}catch(e){VAR='A'}}
+if(VAR==='B')CFG.headline=CFG.ab.headline;
 var O={email:'',name:'',bump:false,pm:'card',items:[['O Segredo da Mente Masculina',PRICE]],id:'#AM'+(4000+Math.floor(Math.random()*900)),owned:{main:1}};
 /* =====================================================================
    MOTOR DE OFERTAS CONDICIONAIS (estratégia, seção 04)
@@ -726,7 +731,7 @@ if(CFG.offers)Object.keys(CFG.offers).forEach(function(k){if(OFFERS[k])Object.as
 var DEMO=true;
 window.dataLayer=window.dataLayer||[];
 var UTM=(function(){var q=new URLSearchParams(location.search),o={};q.forEach(function(v,k){if(/^(utm_|src|sck|fbclid|gclid)/.test(k))o[k]=v});try{if(Object.keys(o).length)sessionStorage.setItem('am_utm',JSON.stringify(o));return JSON.parse(sessionStorage.getItem('am_utm')||'{}')}catch(e){return o}})();
-window.amTrack=function(ev,data){var d=Object.assign({event:ev,funnel:FUNNEL_VERSION,demo:DEMO},UTM,data||{});window.dataLayer.push(d);
+window.amTrack=function(ev,data){var d=Object.assign({event:ev,funnel:FUNNEL_VERSION,variant:VAR,demo:DEMO},UTM,data||{});window.dataLayer.push(d);
   try{var sid=sessionStorage.getItem('am_sid')||(Date.now().toString(36)+Math.random().toString(36).slice(2,6));sessionStorage.setItem('am_sid',sid);var L=JSON.parse(localStorage.getItem('am_events')||'[]');L.push(Object.assign({ts:Date.now(),sid:sid},d));localStorage.setItem('am_events',JSON.stringify(L.slice(-2000)))}catch(e){}
   if(!DEMO&&window.fbq){var std={PageView:1,Lead:1,InitiateCheckout:1,Purchase:1};window.fbq(std[ev]?'track':'trackCustom',ev,data||{})}};
 amTrack('PageView',{page:location.hash||'vsl'});

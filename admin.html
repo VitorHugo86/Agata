@@ -19,13 +19,14 @@ h2{font-size:15px;margin:0 0 14px}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}td.r,th.r{text-align:right}
 .bar{height:8px;background:#26221a;border-radius:4px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--gold)}
-#funnel>div{display:flex;align-items:center;gap:10px;margin-bottom:10px}#funnel span{width:120px;color:var(--soft);font-size:13px}#funnel .bar{flex:1;height:22px}#funnel b{width:90px;text-align:right;font-variant-numeric:tabular-nums}
+.fn>div{display:flex;align-items:center;gap:10px;margin-bottom:10px}.fn span{width:120px;color:var(--soft);font-size:13px}.fn .bar{flex:1;height:22px}.fn b{width:90px;text-align:right;font-variant-numeric:tabular-nums}
 svg text{fill:var(--soft);font-size:11px}
 .empty{color:var(--soft);padding:20px 0;text-align:center}
 .tabs{display:flex;gap:4px;margin-left:8px}.tabs button{border-color:transparent;background:none;color:var(--soft)}.tabs button[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--ink)}
 #mctl{display:flex;gap:10px;flex-wrap:wrap}#mctl[hidden]{display:none}
 .ed label{display:grid;gap:5px;font-size:13px;color:var(--soft)}.ed input,.ed select{background:#0f0e0b;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;font-size:14px;width:100%}.ed input:focus,.ed select:focus{outline:none;border-color:var(--gold)}
 .g2{grid-template-columns:1fr 1fr}@media(max-width:860px){.g2{grid-template-columns:1fr}}
+.chk2{display:flex!important;gap:10px;align-items:center;font-size:14px!important;color:var(--ink)!important}.chk2 input{width:auto!important;accent-color:var(--gold)}
 .row3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .offer{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;display:grid;grid-template-columns:2fr .8fr 1fr 1fr 1fr;gap:10px;align-items:end}.offer b{grid-column:1/-1;font-size:14px;color:var(--gold)}
 @media(max-width:860px){.offer{grid-template-columns:1fr 1fr}}
@@ -43,11 +44,15 @@ svg text{fill:var(--soft);font-size:11px}
 <section class="kpis" id="kpis"></section>
 <div class="grid">
  <div class="card"><h2>Faturamento por dia</h2><div id="chart"></div></div>
- <div class="card funnel"><h2>Funil principal</h2><div id="funnel"></div></div>
+ <div class="card funnel"><h2>Funil principal</h2><div id="funnel" class="fn"></div></div>
 </div>
 <div class="grid">
  <div class="card"><h2>Ofertas (upsell e downsell)</h2><table id="offers"></table></div>
  <div class="card"><h2>Vendas por origem (UTM)</h2><table id="utm"></table></div>
+</div>
+<div class="grid">
+ <div class="card"><h2>Retenção do vídeo</h2><div id="ret"></div></div>
+ <div class="card"><h2>Teste A/B do título</h2><table id="abt"></table><p class="note" id="abn" style="margin:10px 0 0"></p></div>
 </div>
 <div class="card"><h2>Últimos eventos</h2><table id="events"></table></div>
 </main>
@@ -69,6 +74,11 @@ svg text{fill:var(--soft);font-size:11px}
   <label>Order bump (R$)<input id="e-bump" type="number" min="1" step="1"></label></div>
   <p class="note" style="margin:12px 0 0">Alterações de preço ficam registradas no histórico.</p></div>
 </div>
+<div class="card" style="margin-bottom:16px"><h2>Teste A/B do título</h2>
+ <label class="chk2"><input type="checkbox" id="e-ab-on"> Ativar teste: parte das visitantes vê um título diferente</label>
+ <div class="g2 grid" style="margin:12px 0 0"><label>Título da variante B (use *asteriscos* para destacar)<input id="e-ab-h"></label>
+ <label>% das visitantes que veem a variante B<input id="e-ab-s" type="number" min="5" max="95" step="5"></label></div>
+ <p class="note" style="margin:10px 0 0">A variante A é o título principal acima. Cada visitante é sorteada uma vez e sempre vê a mesma versão. Resultados na aba Métricas.</p></div>
 <div class="card" style="margin-bottom:16px"><h2>Ofertas e caminhos</h2><div id="e-offers"></div></div>
 <div class="grid g2">
  <div class="card"><h2>Caminho atual</h2><div class="path" id="e-path"></div></div>
@@ -85,10 +95,10 @@ var $=function(i){return document.getElementById(i)};
 function rng(seed){return function(){seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
 function simulate(){var r=rng(42),ev=[],now=Date.now(),day=864e5,srcs=[['facebook','vsl-frio'],['facebook','remarketing'],['instagram','stories'],['google','busca'],['(direto)','']];
  for(var d=13;d>=0;d--){var visits=Math.round(380+r()*260+(13-d)*12);
-  for(var v=0;v<visits;v++){var ts=now-d*day-Math.floor(r()*day*(d?1:.6)),sid='s'+d+'_'+v,s=srcs[Math.floor(Math.pow(r(),1.4)*srcs.length)],base={sid:sid,utm_source:s[0],utm_campaign:s[1]};
+  for(var v=0;v<visits;v++){var ts=now-d*day-Math.floor(r()*day*(d?1:.6)),sid='s'+d+'_'+v,s=srcs[Math.floor(Math.pow(r(),1.4)*srcs.length)],vr=r()<.5?'A':'B',base={sid:sid,utm_source:s[0],utm_campaign:s[1],variant:vr};
    var push=function(e,x){ev.push(Object.assign({ts:ts+=Math.floor(r()*90e3),event:e},base,x||{}))};
    if(r()<.18){push('QuizStart',{quiz:'afastamento'});if(r()<.7){push('QuizComplete',{profile:'abc'[Math.floor(r()*3)]});if(r()<.45)push('Lead',{source:'quiz'})}}
-   push('PageView',{page:'vsl'});if(r()>.16)continue;push('InitiateCheckout',{value:97});if(r()>.38)continue;
+   push('PageView',{page:'vsl'});if(r()<.82){push('VideoStart');var w=r();if(w<.7)push('Video25');if(w<.48)push('Video50');if(w<.36)push('Video75');if(w<.3)push('PitchReached');if(w<.18)push('VideoComplete')}if(r()>(vr==='B'?.185:.16))continue;push('InitiateCheckout',{value:97});if(r()>.38)continue;
    var bump=r()<.32,val=97+(bump?27:0),pix=r()<.35;
    if(pix){push('PaymentPending',{value:val,method:'pix'});if(r()<.72)push('Purchase',{value:val,method:'pix',bump:bump});continue}
    push('Purchase',{value:val,method:'card',bump:bump});var o='u1';
@@ -122,6 +132,16 @@ function render(ev,days,start){
  Object.keys(orders).forEach(function(sid){var s=sidSrc[sid]||'(direto)';u[s]=u[s]||{v:0,s:0,r:0};u[s].s++;u[s].r+=orders[sid]});
  var uk=Object.keys(u).sort(function(a,b){return u[b].r-u[a].r});
  $('utm').innerHTML=uk.length?'<tr><th>Origem</th><th class="r">Visitas</th><th class="r">Vendas</th><th class="r">Receita</th></tr>'+uk.map(function(k){return '<tr><td>'+k.replace(/</g,'&lt;')+'</td><td class="r">'+u[k].v+'</td><td class="r">'+u[k].s+'</td><td class="r">'+BRL(u[k].r)+'</td></tr>'}).join(''):'<tr><td class="empty">Sem dados.</td></tr>';
+ // retenção do vídeo
+ var vs=[['Começaram','VideoStart'],['25%','Video25'],['50%','Video50'],['75%','Video75'],['Chegaram na oferta','PitchReached'],['Assistiram tudo','VideoComplete']],v0=c.VideoStart||0;
+ $('ret').innerHTML=v0?'<div class="fn">'+vs.map(function(s){var n=c[s[1]]||0;return '<div><span>'+s[0]+'</span><div class="bar"><i style="width:'+(n/v0*100)+'%"></i></div><b>'+pct(n,v0)+'</b></div>'}).join('')+'</div>':'<p class="empty">Nenhum dado de vídeo no período.</p>';
+ // A/B
+ var ab={A:{s:{},b:{},r:0},B:{s:{},b:{},r:0}};ev.forEach(function(e){var g=ab[e.variant];if(!g)return;if(e.event==='PageView'&&(!e.page||e.page==='vsl'))g.s[e.sid]=1;if(e.event==='Purchase'){g.b[e.sid]=1;g.r+=e.value||0}if(/sellPurchase/.test(e.event))g.r+=e.value||0});
+ var rows=['A','B'].map(function(k){var g=ab[k],vv=Object.keys(g.s).length,bb=Object.keys(g.b).length;return {k:k,v:vv,b:bb,r:g.r,cv:vv?bb/vv:0}});
+ if(rows[0].v+rows[1].v){$('abt').innerHTML='<tr><th>Variante</th><th class="r">Visitantes</th><th class="r">Vendas</th><th class="r">Conversão</th><th class="r">Receita/visitante</th></tr>'+rows.map(function(x){return '<tr><td>'+x.k+'</td><td class="r">'+x.v+'</td><td class="r">'+x.b+'</td><td class="r">'+pct(x.b,x.v)+'</td><td class="r">'+(x.v?BRL(x.r/x.v):'—')+'</td></tr>'}).join('');
+  var A=rows[0],B=rows[1],n=Math.min(A.v,B.v),p=(A.b+B.b)/((A.v+B.v)||1),se=Math.sqrt(p*(1-p)*(1/(A.v||1)+1/(B.v||1))),z=se?Math.abs(A.cv-B.cv)/se:0,lead=B.cv>A.cv?'B':'A';
+  $('abn').textContent=(A.b+B.b)<30||n<300?'Ainda poucos dados para concluir. Espere pelo menos 300 visitantes e 30 vendas por variante.':z>=1.96?'A variante '+lead+' está vencendo com confiança de 95%.':'Diferença ainda dentro da margem de erro; continue o teste.'}
+ else{$('abt').innerHTML='<tr><td class="empty">Nenhum teste rodando no período. Ative em "Editar funil".</td></tr>';$('abn').textContent=''}
  // events
  var last=ev.slice(-15).reverse();
  $('events').innerHTML=last.length?'<tr><th>Quando</th><th>Evento</th><th>Detalhe</th><th class="r">Valor</th></tr>'+last.map(function(e){return '<tr><td>'+new Date(e.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</td><td>'+e.event+'</td><td>'+(e.offer?OFF[e.offer][0]:e.method||e.page||'')+'</td><td class="r">'+(e.value?BRL(e.value):'')+'</td></tr>'}).join(''):'<tr><td class="empty">Nenhum evento ainda. Navegue pelo funil e volte aqui.</td></tr>';
@@ -131,31 +151,31 @@ $('clear').onclick=function(){if(confirm('Apagar os eventos de teste deste naveg
 
 load();
 /* ===== editor do funil ===== */
-var DEF={headline:'Ele não perdeu o interesse. Ele está esperando que você descubra *este sinal*.',sub:'A especialista Ágata Mazzadryl explica em poucos minutos o padrão que afasta os homens, e o que fazer a partir de hoje.',price:97,bump:27,offers:{
+var DEF={headline:'Ele não perdeu o interesse. Ele está esperando que você descubra *este sinal*.',sub:'A especialista Ágata Mazzadryl explica em poucos minutos o padrão que afasta os homens, e o que fazer a partir de hoje.',price:97,bump:27,ab:{on:false,headline:'',split:50},offers:{
  u1:{name:'3 Guias Aplicados',p:197,was:'De R$ 297',yes:'u2',no:'d1'},d1:{name:'3 Guias Aplicados (condição especial)',p:147,was:'De R$ 197',yes:'u2',no:'d2'},
  d2:{name:'Guias do Afastamento e da Atração',p:97,was:'De R$ 147',yes:'u2',no:'d3'},d3:{name:'Guia do Afastamento',p:47,was:'De R$ 97',yes:'u2',no:'u2'},
  u2:{name:'Manual de Mensagens Respeitosas',p:97,was:'De R$ 147',yes:'u3',no:'d4'},d4:{name:'Manual de Mensagens (versão essencial)',p:37,was:'De R$ 97',yes:'u3',no:'u3'},
  u3:{name:'Programa 30 Dias de Proximidade',p:67,was:'De R$ 127',yes:'obrigado',no:'obrigado'}}};
 var LBL={u1:'Upsell 1',d1:'Downsell 1',d2:'Downsell 2',d3:'Downsell 3',u2:'Upsell 2',d4:'Downsell 4',u3:'Upsell 3',obrigado:'Agradecimento'};
-function cur(){var c={};try{c=JSON.parse(localStorage.getItem('am_config')||'{}')}catch(e){}var o=JSON.parse(JSON.stringify(DEF));['headline','sub','price','bump'].forEach(function(k){if(c[k]!=null)o[k]=c[k]});if(c.offers)Object.keys(c.offers).forEach(function(k){Object.assign(o.offers[k],c.offers[k])});return o}
+function cur(){var c={};try{c=JSON.parse(localStorage.getItem('am_config')||'{}')}catch(e){}var o=JSON.parse(JSON.stringify(DEF));['headline','sub','price','bump'].forEach(function(k){if(c[k]!=null)o[k]=c[k]});if(c.ab)o.ab=Object.assign(o.ab,c.ab);if(c.offers)Object.keys(c.offers).forEach(function(k){Object.assign(o.offers[k],c.offers[k])});return o}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function opts(sel,self){return Object.keys(LBL).filter(function(k){return k!==self}).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+LBL[k]+'</option>'}).join('')}
-function fill(){var c=cur();$('e-headline').value=c.headline;$('e-sub').value=c.sub;$('e-price').value=c.price;$('e-bump').value=c.bump;
+function fill(){var c=cur();$('e-headline').value=c.headline;$('e-sub').value=c.sub;$('e-price').value=c.price;$('e-bump').value=c.bump;$('e-ab-on').checked=!!c.ab.on;$('e-ab-h').value=c.ab.headline;$('e-ab-s').value=c.ab.split;
  $('e-offers').innerHTML=Object.keys(c.offers).map(function(k){var f=c.offers[k];return '<div class="offer" data-k="'+k+'"><b>'+LBL[k]+'</b><label>Nome do produto<input data-f="name" value="'+esc(f.name)+'"></label><label>Preço (R$)<input data-f="p" type="number" min="1" value="'+f.p+'"></label><label>Preço "de"<input data-f="was" value="'+esc(f.was)+'"></label><label>Se aceitar, vai para<select data-f="yes">'+opts(f.yes,k)+'</select></label><label>Se recusar, vai para<select data-f="no">'+opts(f.no,k)+'</select></label></div>'}).join('');
  path(c);audit()}
-function read(){var c={headline:$('e-headline').value.trim()||DEF.headline,sub:$('e-sub').value.trim()||DEF.sub,price:+$('e-price').value,bump:+$('e-bump').value,offers:{}};
+function read(){var c={headline:$('e-headline').value.trim()||DEF.headline,sub:$('e-sub').value.trim()||DEF.sub,price:+$('e-price').value,bump:+$('e-bump').value,ab:{on:$('e-ab-on').checked,headline:$('e-ab-h').value.trim(),split:+$('e-ab-s').value||50},offers:{}};
  document.querySelectorAll('.offer').forEach(function(d){var o={};d.querySelectorAll('[data-f]').forEach(function(i){o[i.dataset.f]=i.dataset.f==='p'?+i.value:i.value});c.offers[d.dataset.k]=o});return c}
 function path(c){var seen={},out=[],walk=function(k){if(k==='obrigado'||seen[k])return;seen[k]=1;var f=c.offers[k];out.push('<div><code>'+LBL[k]+'</code> '+esc(f.name)+' · '+BRL(f.p)+' → aceita: '+LBL[f.yes]+' · recusa: '+LBL[f.no]+'</div>');walk(f.yes);walk(f.no)};
  walk('u1');var off=Object.keys(c.offers).filter(function(k){return !seen[k]});
  $('e-path').innerHTML='<div><code>Checkout</code> '+BRL(c.price)+' + bump '+BRL(c.bump)+' → Upsell 1</div>'+out.join('')+(off.length?'<div style="color:var(--bad)">Fora do caminho (ninguém chega): '+off.map(function(k){return LBL[k]}).join(', ')+'</div>':'')}
 function audit(){var a=JSON.parse(localStorage.getItem('am_audit')||'[]').slice(-8).reverse();$('e-audit').innerHTML=a.length?a.map(function(x){return '<tr><td style="white-space:nowrap">'+new Date(x.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</td><td>'+esc(x.what)+'</td></tr>'}).join(''):'<tr><td class="empty">Nenhuma alteração ainda.</td></tr>'}
 function diff(a,b){var d=[];if(a.headline!==b.headline)d.push('Título alterado');if(a.sub!==b.sub)d.push('Subtítulo alterado');
- if(a.price!==b.price)d.push('Preço principal: '+BRL(a.price)+' → '+BRL(b.price));if(a.bump!==b.bump)d.push('Order bump: '+BRL(a.bump)+' → '+BRL(b.bump));
+ if(a.price!==b.price)d.push('Preço principal: '+BRL(a.price)+' → '+BRL(b.price));if(a.ab.on!==b.ab.on)d.push(b.ab.on?'Teste A/B ativado':'Teste A/B desativado');if(a.ab.headline!==b.ab.headline)d.push('Título da variante B alterado');if(a.ab.split!==b.ab.split)d.push('Divisão do A/B: '+a.ab.split+'% → '+b.ab.split+'%');if(a.bump!==b.bump)d.push('Order bump: '+BRL(a.bump)+' → '+BRL(b.bump));
  Object.keys(b.offers).forEach(function(k){var x=a.offers[k],y=b.offers[k];if(x.p!==y.p)d.push(LBL[k]+': preço '+BRL(x.p)+' → '+BRL(y.p));if(x.name!==y.name)d.push(LBL[k]+': nome alterado');if(x.was!==y.was)d.push(LBL[k]+': preço "de" alterado');if(x.yes!==y.yes||x.no!==y.no)d.push(LBL[k]+': caminho alterado')});return d}
 function msg(t,bad){$('e-msg').style.color=bad?'var(--bad)':'';$('e-msg').textContent=t}
 $('e-save').onclick=function(){var b=read(),bad=[];if(!(b.price>0))bad.push('preço principal');if(!(b.bump>0))bad.push('order bump');
  Object.keys(b.offers).forEach(function(k){if(!(b.offers[k].p>0))bad.push('preço do '+LBL[k]);if(!b.offers[k].name.trim())bad.push('nome do '+LBL[k])});
- if(bad.length)return msg('Confira: '+bad.join(', ')+'.',1);
+ if(b.ab.on&&!b.ab.headline)bad.push('título da variante B');if(b.ab.split<5||b.ab.split>95)bad.push('divisão do A/B (5 a 95%)');if(bad.length)return msg('Confira: '+bad.join(', ')+'.',1);
  var d=diff(cur(),b);if(!d.length)return msg('Nada mudou.');
  localStorage.setItem('am_config',JSON.stringify(b));var a=JSON.parse(localStorage.getItem('am_audit')||'[]');d.forEach(function(w){a.push({ts:Date.now(),what:w})});localStorage.setItem('am_audit',JSON.stringify(a.slice(-200)));
  fill();msg('Publicado: '+d.length+(d.length>1?' alterações.':' alteração.'))};
