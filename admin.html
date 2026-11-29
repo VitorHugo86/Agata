@@ -51,6 +51,7 @@ function simulate(){var r=rng(42),ev=[],now=Date.now(),day=864e5,srcs=[['faceboo
  for(var d=13;d>=0;d--){var visits=Math.round(380+r()*260+(13-d)*12);
   for(var v=0;v<visits;v++){var ts=now-d*day-Math.floor(r()*day*(d?1:.6)),sid='s'+d+'_'+v,s=srcs[Math.floor(Math.pow(r(),1.4)*srcs.length)],base={sid:sid,utm_source:s[0],utm_campaign:s[1]};
    var push=function(e,x){ev.push(Object.assign({ts:ts+=Math.floor(r()*90e3),event:e},base,x||{}))};
+   if(r()<.18){push('QuizStart',{quiz:'afastamento'});if(r()<.7){push('QuizComplete',{profile:'abc'[Math.floor(r()*3)]});if(r()<.45)push('Lead',{source:'quiz'})}}
    push('PageView',{page:'vsl'});if(r()>.16)continue;push('InitiateCheckout',{value:97});if(r()>.38)continue;
    var bump=r()<.32,val=97+(bump?27:0),pix=r()<.35;
    if(pix){push('PaymentPending',{value:val,method:'pix'});if(r()<.72)push('Purchase',{value:val,method:'pix',bump:bump});continue}
@@ -68,7 +69,7 @@ function render(ev,days,start){
   if(e.event==='Purchase'){sales++;front+=e.value||0;rev+=e.value||0;orders[e.sid]=(orders[e.sid]||0)+(e.value||0);if(e.bump)bumps++}
   if(/(Up|Down)sellPurchase/.test(e.event)){rev+=e.value||0;orders[e.sid]=(orders[e.sid]||0)+(e.value||0)}});
  var visits=Object.keys(sess).length,ic=c.InitiateCheckout||0,pct=function(a,b){return b?(a/b*100).toFixed(1).replace('.',',')+'%':'—'};
- $('kpis').innerHTML=[['Visitantes',visits.toLocaleString('pt-BR')],['Checkouts iniciados',ic.toLocaleString('pt-BR')],['Vendas',sales.toLocaleString('pt-BR')],['Conversão da página',pct(sales,visits)],['Faturamento',BRL(rev)],['Ticket médio',sales?BRL(rev/sales):'—'],['Order bump',pct(bumps,sales)],['Receita de ofertas',BRL(rev-front)]]
+ $('kpis').innerHTML=[['Visitantes',visits.toLocaleString('pt-BR')],['Checkouts iniciados',ic.toLocaleString('pt-BR')],['Vendas',sales.toLocaleString('pt-BR')],['Conversão da página',pct(sales,visits)],['Faturamento',BRL(rev)],['Ticket médio',sales?BRL(rev/sales):'—'],['Order bump',pct(bumps,sales)],['Receita de ofertas',BRL(rev-front)],['Quiz concluídos',(c.QuizComplete||0).toLocaleString('pt-BR')],['Leads captados',(c.Lead||0).toLocaleString('pt-BR')]]
   .map(function(k){return '<div class="k"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>'}).join('');
  // chart
  var by=[];for(var i=0;i<days;i++)by.push(0);ev.forEach(function(e){if(e.event==='Purchase'||/sellPurchase/.test(e.event)){var i=Math.floor((e.ts-start)/864e5);if(by[i]!=null)by[i]+=e.value||0}});

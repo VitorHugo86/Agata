@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz: por que ele está se afastando? · Ágata Mazzadryl</title>
+<meta name="description" content="Responda 6 perguntas rápidas e descubra o padrão que está acontecendo na sua relação.">
+<meta name="theme-color" content="#0d0c0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23e1b45a' text-anchor='middle'%3EAM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/site.css"><script src="/site.js"></script>
+<style>
+main{max-width:640px}
+.prog{height:6px;background:#26221a;border-radius:3px;overflow:hidden;margin:0 0 28px}.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .35s ease}
+.step{color:var(--mute);font-size:14px;margin:0 0 8px}
+.q h1{font-size:clamp(26px,4.4vw,34px)}
+.opts{display:grid;gap:10px;margin-top:22px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:inherit;font-size:17px;line-height:1.45;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover,.opt:focus-visible{border-color:var(--gold);outline:none}.opt:active{background:#1e1a12}
+.back{background:none;border:0;color:var(--soft);font:inherit;font-size:15px;cursor:pointer;padding:8px 0;margin-top:14px}
+form{display:grid;gap:12px;margin-top:20px}
+label.f{display:grid;gap:6px;font-size:15px;color:var(--soft)}
+input[type=text],input[type=email]{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--ink);font:inherit;font-size:17px}
+input:focus{outline:none;border-color:var(--gold)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soft);line-height:1.5}.chk input{margin-top:4px;accent-color:var(--gold)}
+.skip{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:15px;cursor:pointer;justify-self:center}
+.res h2{margin-top:28px}.res ul{padding-left:20px;color:#e2d9c8}.res li{margin-bottom:8px}
+.badge{display:inline-block;background:#2a2112;border:1px solid #4a3c1e;color:var(--gold2);padding:6px 12px;border-radius:999px;font-size:14px;margin-bottom:14px}
+.hint{color:var(--mute);font-size:13px;margin:4px 0 0}
+[hidden]{display:none!important}
+</style></head><body>
+<header class="top"><a class="logo" href="/descubra">AM<i>.</i></a><span>Ágata Mazzadryl</span><nav><a href="/descubra">Artigos</a><a href="/quiz" aria-current="page">Quiz</a></nav></header>
+<main>
+<section id="intro">
+ <p class="cat">Quiz · 2 minutos</p>
+ <h1>Por que ele está se afastando?</h1>
+ <p style="color:var(--soft)">Responda 6 perguntas rápidas sobre a sua relação. No final, você descobre qual padrão está acontecendo e o que fazer a partir de hoje.</p>
+ <p style="margin-top:26px"><button class="btn" id="start">Começar o quiz</button></p>
+ <p class="hint">Suas respostas ficam só com você e não são compartilhadas.</p>
+</section>
+<section id="q" class="q" hidden>
+ <div class="prog"><i id="bar"></i></div>
+ <p class="step" id="step"></p>
+ <h1 id="qt"></h1>
+ <div class="opts" id="opts"></div>
+ <button class="back" id="back">← Voltar</button>
+</section>
+<section id="lead" hidden>
+ <div class="prog"><i style="width:100%"></i></div>
+ <p class="cat">Seu resultado está pronto</p>
+ <h1>Para onde enviamos uma cópia do seu resultado?</h1>
+ <p style="color:var(--soft)">Você recebe o resultado e dicas práticas por e-mail. Se preferir, pode pular e ver agora.</p>
+ <form id="lf" novalidate>
+  <label class="f">Seu primeiro nome<input type="text" id="ln" autocomplete="given-name" required></label>
+  <label class="f">Seu melhor e-mail<input type="email" id="le" autocomplete="email" required></label>
+  <label class="chk"><input type="checkbox" id="lc" required> Aceito receber e-mails da Ágata Mazzadryl. Posso cancelar quando quiser. Veja a <a href="/privacidade">política de privacidade</a>.</label>
+  <p class="hint" id="lerr" role="alert"></p>
+  <button class="btn" type="submit">Ver meu resultado</button>
+  <button class="skip" type="button" id="lskip">Pular e ver o resultado</button>
+  <p class="hint">Modo demonstração: nenhum e-mail é enviado nem armazenado em servidor.</p>
+ </form>
+</section>
+<section id="res" class="res" hidden></section>
+</main>
+<footer><a href="/termos">Termos de uso</a> · <a href="/privacidade">Privacidade</a><br>Conteúdo educativo. Não substitui acompanhamento psicológico.<br>© 2026 Ágata Mazzadryl</footer>
+<script>
+/* a = cobrança/perseguição, b = retração dele, c = rotina/conexão apagada */
+var Q=[
+ ['Há quanto tempo você sente que ele está diferente?',[['Poucos dias, foi de repente','b'],['Algumas semanas, aos poucos','c'],['Meses, e já conversamos sobre isso várias vezes','a']]],
+ ['Quando ele demora a responder, o que você costuma fazer?',[['Mando outra mensagem perguntando se está tudo bem','a'],['Espero, mas fico ansiosa o tempo todo','b'],['Nem reparo muito, a gente já fala pouco mesmo','c']]],
+ ['Como estão as conversas entre vocês hoje?',[['Viraram assuntos práticos: horários, contas, tarefas','c'],['Ele responde curto e muda de assunto','b'],['Quase sempre terminam em cobrança ou discussão','a']]],
+ ['Quando você tenta falar sobre a relação, ele…',[['Se fecha e diz que está tudo bem','b'],['Fica irritado e se sente cobrado','a'],['Concorda, mas nada muda na prática','c']]],
+ ['O que você mais sente falta?',[['De ele me procurar sem eu precisar pedir','a'],['Da conexão e das conversas do começo','c'],['De saber o que ele está sentindo','b']]],
+ ['Qual frase descreve melhor o seu momento?',[['Eu me esforço muito e sinto que ele se afasta mais','a'],['Ele parece estar em outro lugar, mesmo do meu lado','b'],['A gente se dá bem, mas virou só rotina','c']]]
+];
+var R={
+ a:{name:'O ciclo da perseguição',lead:'Quanto mais você procura, mais ele recua. E quanto mais ele recua, mais você procura.',
+  why:'Esse é um dos padrões mais comuns. Sua intenção é aproximar, mas, para ele, o excesso de procura soa como cobrança. Ele sente que não está correspondendo e, em vez de falar sobre isso, se afasta.',
+  do:['Diminua a frequência das mensagens, não o carinho delas.','Troque perguntas sobre a relação por momentos leves juntos.','Fale do que você sente e deseja, nunca do que ele deixou de fazer.']},
+ b:{name:'A retração silenciosa',lead:'Ele está lidando com algo que não sabe nomear, e o silêncio é o jeito dele de pensar.',
+  why:'Muitos homens se recolhem quando sentem que não estão dando conta, ou quando duvidam do próprio lugar na relação. Não costuma ser falta de sentimento, e sim dificuldade de expressá-lo.',
+  do:['Dê espaço sem desaparecer: presença calma, sem pressão.','Quando ele voltar, receba com leveza, não com acusação.','Mostre, com atitudes, que a presença dele faz diferença na sua vida.']},
+ c:{name:'A conexão apagada pela rotina',lead:'Ninguém fez nada de errado, mas a curiosidade de um pelo outro foi substituída pela logística.',
+  why:'Com o tempo, as conversas viram tarefas e a sensação de ser visto diminui dos dois lados. Ele não perdeu o interesse por você, perdeu a sensação de que é importante na sua vida.',
+  do:['Retome perguntas de verdade: sonhos, planos, lembranças.','Crie um momento da semana só de vocês, sem celular.','Reconheça em voz alta algo bom que ele fez, mesmo pequeno.']}
+};
+var $=function(i){return document.getElementById(i)},i=0,ans=[],profile,name='';
+function show(id){['intro','q','lead','res'].forEach(function(s){$(s).hidden=s!==id});scrollTo(0,0)}
+function render(){var q=Q[i];$('bar').style.width=(i/Q.length*100)+'%';$('step').textContent='Pergunta '+(i+1)+' de '+Q.length;$('qt').textContent=q[0];
+ $('opts').innerHTML='';q[1].forEach(function(o){var b=document.createElement('button');b.className='opt';b.textContent=o[0];b.onclick=function(){ans[i]=o[1];i++;i<Q.length?render():finish()};$('opts').appendChild(b)});
+ $('back').hidden=i===0}
+function finish(){var c={a:0,b:0,c:0};ans.forEach(function(x){c[x]++});profile=['a','b','c'].sort(function(x,y){return c[y]-c[x]})[0];
+ /* só o perfil vai para o rastreamento, nunca as respostas */
+ amTrack('QuizComplete',{quiz:'afastamento',profile:profile});show('lead');$('ln').focus()}
+function result(){var r=R[profile];
+ $('res').innerHTML='<span class="badge">Seu resultado</span><h1>'+(name?name.replace(/[<>&"]/g,'')+', o seu padrão é: ':'')+r.name+'</h1><p style="font:italic 21px/1.5 Georgia,serif;color:var(--gold2)">'+r.lead+'</p>'+
+  '<h2>O que está acontecendo</h2><p>'+r.why+'</p><h2>Por onde começar hoje</h2><ul>'+r.do.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+
+  '<div class="cta"><p>A Ágata preparou uma apresentação curta explicando esse padrão em detalhes e o passo a passo para mudar a dinâmica da relação.</p><a class="btn" href="/" data-vsl=\'{"utm_content":"quiz-'+profile+'"}\'>Assistir à apresentação gratuita</a></div>'+
+  '<p class="disc">Este resultado é educativo e baseado nas suas respostas. Não substitui acompanhamento psicológico.</p>';
+ show('res')}
+$('start').onclick=function(){amTrack('QuizStart',{quiz:'afastamento'});show('q');render()};
+$('back').onclick=function(){if(i>0){i--;render()}};
+$('lf').onsubmit=function(e){e.preventDefault();var n=$('ln').value.trim(),em=$('le').value.trim();
+ if(!n){$('lerr').textContent='Informe seu primeiro nome.';$('ln').focus();return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$('lerr').textContent='Confira o e-mail: parece que falta algo.';$('le').focus();return}
+ if(!$('lc').checked){$('lerr').textContent='Marque a autorização para receber o resultado por e-mail, ou pule esta etapa.';return}
+ name=n;amTrack('Lead',{source:'quiz',profile:profile});result()};
+$('lskip').onclick=function(){result()};
+amTrack('PageView',{page:'quiz'});
+</script></body></html>
