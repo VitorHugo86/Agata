@@ -22,12 +22,22 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{col
 #funnel>div{display:flex;align-items:center;gap:10px;margin-bottom:10px}#funnel span{width:120px;color:var(--soft);font-size:13px}#funnel .bar{flex:1;height:22px}#funnel b{width:90px;text-align:right;font-variant-numeric:tabular-nums}
 svg text{fill:var(--soft);font-size:11px}
 .empty{color:var(--soft);padding:20px 0;text-align:center}
+.tabs{display:flex;gap:4px;margin-left:8px}.tabs button{border-color:transparent;background:none;color:var(--soft)}.tabs button[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--ink)}
+#mctl{display:flex;gap:10px;flex-wrap:wrap}#mctl[hidden]{display:none}
+.ed label{display:grid;gap:5px;font-size:13px;color:var(--soft)}.ed input,.ed select{background:#0f0e0b;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;font-size:14px;width:100%}.ed input:focus,.ed select:focus{outline:none;border-color:var(--gold)}
+.g2{grid-template-columns:1fr 1fr}@media(max-width:860px){.g2{grid-template-columns:1fr}}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.offer{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;display:grid;grid-template-columns:2fr .8fr 1fr 1fr 1fr;gap:10px;align-items:end}.offer b{grid-column:1/-1;font-size:14px;color:var(--gold)}
+@media(max-width:860px){.offer{grid-template-columns:1fr 1fr}}
+.bar2{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--bg);border-top:1px solid var(--line);padding:14px 0;margin-top:16px}
+.btn-p{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:700}.btn-p:hover{background:#f3d89a}
+.ok{color:var(--ok);font-size:14px}.path{font-size:14px;color:var(--soft);line-height:1.9}.path code{background:#26221a;color:var(--ink);padding:2px 6px;border-radius:5px}
 </style></head><body>
-<header><a class="logo" href="/">AM<i>.</i></a><h1>Painel do funil</h1><span class="sp"></span>
-<select id="src" aria-label="Fonte de dados"><option value="sim">Dados simulados (14 dias)</option><option value="local">Meus testes neste navegador</option></select>
+<header><a class="logo" href="/">AM<i>.</i></a><h1>Painel do funil</h1><nav class="tabs" role="tablist"><button role="tab" data-tab="m" aria-selected="true">Métricas</button><button role="tab" data-tab="e" aria-selected="false">Editar funil</button></nav><span class="sp"></span>
+<span id="mctl"><select id="src" aria-label="Fonte de dados"><option value="sim">Dados simulados (14 dias)</option><option value="local">Meus testes neste navegador</option></select>
 <select id="range" aria-label="Período"><option value="14">14 dias</option><option value="7">7 dias</option><option value="1">Hoje</option></select>
-<button id="clear" hidden>Limpar testes</button></header>
-<main>
+<button id="clear" hidden>Limpar testes</button></span></header>
+<main id="tab-m">
 <p class="note" id="note"></p>
 <section class="kpis" id="kpis"></section>
 <div class="grid">
@@ -39,6 +49,24 @@ svg text{fill:var(--soft);font-size:11px}
  <div class="card"><h2>Vendas por origem (UTM)</h2><table id="utm"></table></div>
 </div>
 <div class="card"><h2>Últimos eventos</h2><table id="events"></table></div>
+</main>
+<main id="tab-e" class="ed" hidden>
+<p class="note">As alterações valem para este navegador (modo demonstração). Na versão real, ficam salvas no servidor com histórico de quem alterou.</p>
+<div class="grid g2">
+ <div class="card"><h2>Página de vendas (VSL)</h2>
+  <label>Título principal (use *asteriscos* para destacar em dourado)<input id="e-headline"></label><br>
+  <label>Subtítulo<input id="e-sub"></label></div>
+ <div class="card"><h2>Preços do checkout</h2><div class="row3">
+  <label>Produto principal (R$)<input id="e-price" type="number" min="1" step="1"></label>
+  <label>Order bump (R$)<input id="e-bump" type="number" min="1" step="1"></label></div>
+  <p class="note" style="margin:12px 0 0">Alterações de preço ficam registradas no histórico.</p></div>
+</div>
+<div class="card" style="margin-bottom:16px"><h2>Ofertas e caminhos</h2><div id="e-offers"></div></div>
+<div class="grid g2">
+ <div class="card"><h2>Caminho atual</h2><div class="path" id="e-path"></div></div>
+ <div class="card"><h2>Histórico de alterações</h2><table id="e-audit"></table></div>
+</div>
+<div class="bar2"><button class="btn-p" id="e-save">Salvar e publicar</button><a href="/" target="_blank" rel="noopener" style="color:var(--soft);font-size:14px">Ver o site ↗</a><span class="sp"></span><button id="e-reset">Restaurar padrão</button><span class="ok" id="e-msg" role="status"></span></div>
 </main>
 <script>
 var OFF={u1:['Upsell 1 · 3 Guias',197],d1:['Downsell 1 · 3 Guias',147],d2:['Downsell 2 · 2 Guias',97],d3:['Downsell 3 · Afastamento',47],u2:['Upsell 2 · Manual',97],d4:['Downsell 4 · Manual essencial',37],u3:['Upsell 3 · 30 Dias',67]};
@@ -94,4 +122,37 @@ $('src').onchange=$('range').onchange=load;
 $('clear').onclick=function(){if(confirm('Apagar os eventos de teste deste navegador?')){localStorage.removeItem('am_events');load()}};
 
 load();
-</script></body></html>
+/* ===== editor do funil ===== */
+var DEF={headline:'Ele não perdeu o interesse. Ele está esperando que você descubra *este sinal*.',sub:'A especialista Ágata Mazzadryl explica em poucos minutos o padrão que afasta os homens, e o que fazer a partir de hoje.',price:97,bump:27,offers:{
+ u1:{name:'3 Guias Aplicados',p:197,was:'De R$ 297',yes:'u2',no:'d1'},d1:{name:'3 Guias Aplicados (condição especial)',p:147,was:'De R$ 197',yes:'u2',no:'d2'},
+ d2:{name:'Guias do Afastamento e da Atração',p:97,was:'De R$ 147',yes:'u2',no:'d3'},d3:{name:'Guia do Afastamento',p:47,was:'De R$ 97',yes:'u2',no:'u2'},
+ u2:{name:'Manual de Mensagens Respeitosas',p:97,was:'De R$ 147',yes:'u3',no:'d4'},d4:{name:'Manual de Mensagens (versão essencial)',p:37,was:'De R$ 97',yes:'u3',no:'u3'},
+ u3:{name:'Programa 30 Dias de Proximidade',p:67,was:'De R$ 127',yes:'obrigado',no:'obrigado'}}};
+var LBL={u1:'Upsell 1',d1:'Downsell 1',d2:'Downsell 2',d3:'Downsell 3',u2:'Upsell 2',d4:'Downsell 4',u3:'Upsell 3',obrigado:'Agradecimento'};
+function cur(){var c={};try{c=JSON.parse(localStorage.getItem('am_config')||'{}')}catch(e){}var o=JSON.parse(JSON.stringify(DEF));['headline','sub','price','bump'].forEach(function(k){if(c[k]!=null)o[k]=c[k]});if(c.offers)Object.keys(c.offers).forEach(function(k){Object.assign(o.offers[k],c.offers[k])});return o}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function opts(sel,self){return Object.keys(LBL).filter(function(k){return k!==self}).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+LBL[k]+'</option>'}).join('')}
+function fill(){var c=cur();$('e-headline').value=c.headline;$('e-sub').value=c.sub;$('e-price').value=c.price;$('e-bump').value=c.bump;
+ $('e-offers').innerHTML=Object.keys(c.offers).map(function(k){var f=c.offers[k];return '<div class="offer" data-k="'+k+'"><b>'+LBL[k]+'</b><label>Nome do produto<input data-f="name" value="'+esc(f.name)+'"></label><label>Preço (R$)<input data-f="p" type="number" min="1" value="'+f.p+'"></label><label>Preço "de"<input data-f="was" value="'+esc(f.was)+'"></label><label>Se aceitar, vai para<select data-f="yes">'+opts(f.yes,k)+'</select></label><label>Se recusar, vai para<select data-f="no">'+opts(f.no,k)+'</select></label></div>'}).join('');
+ path(c);audit()}
+function read(){var c={headline:$('e-headline').value.trim()||DEF.headline,sub:$('e-sub').value.trim()||DEF.sub,price:+$('e-price').value,bump:+$('e-bump').value,offers:{}};
+ document.querySelectorAll('.offer').forEach(function(d){var o={};d.querySelectorAll('[data-f]').forEach(function(i){o[i.dataset.f]=i.dataset.f==='p'?+i.value:i.value});c.offers[d.dataset.k]=o});return c}
+function path(c){var seen={},out=[],walk=function(k){if(k==='obrigado'||seen[k])return;seen[k]=1;var f=c.offers[k];out.push('<div><code>'+LBL[k]+'</code> '+esc(f.name)+' · '+BRL(f.p)+' → aceita: '+LBL[f.yes]+' · recusa: '+LBL[f.no]+'</div>');walk(f.yes);walk(f.no)};
+ walk('u1');var off=Object.keys(c.offers).filter(function(k){return !seen[k]});
+ $('e-path').innerHTML='<div><code>Checkout</code> '+BRL(c.price)+' + bump '+BRL(c.bump)+' → Upsell 1</div>'+out.join('')+(off.length?'<div style="color:var(--bad)">Fora do caminho (ninguém chega): '+off.map(function(k){return LBL[k]}).join(', ')+'</div>':'')}
+function audit(){var a=JSON.parse(localStorage.getItem('am_audit')||'[]').slice(-8).reverse();$('e-audit').innerHTML=a.length?a.map(function(x){return '<tr><td style="white-space:nowrap">'+new Date(x.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</td><td>'+esc(x.what)+'</td></tr>'}).join(''):'<tr><td class="empty">Nenhuma alteração ainda.</td></tr>'}
+function diff(a,b){var d=[];if(a.headline!==b.headline)d.push('Título alterado');if(a.sub!==b.sub)d.push('Subtítulo alterado');
+ if(a.price!==b.price)d.push('Preço principal: '+BRL(a.price)+' → '+BRL(b.price));if(a.bump!==b.bump)d.push('Order bump: '+BRL(a.bump)+' → '+BRL(b.bump));
+ Object.keys(b.offers).forEach(function(k){var x=a.offers[k],y=b.offers[k];if(x.p!==y.p)d.push(LBL[k]+': preço '+BRL(x.p)+' → '+BRL(y.p));if(x.name!==y.name)d.push(LBL[k]+': nome alterado');if(x.was!==y.was)d.push(LBL[k]+': preço "de" alterado');if(x.yes!==y.yes||x.no!==y.no)d.push(LBL[k]+': caminho alterado')});return d}
+function msg(t,bad){$('e-msg').style.color=bad?'var(--bad)':'';$('e-msg').textContent=t}
+$('e-save').onclick=function(){var b=read(),bad=[];if(!(b.price>0))bad.push('preço principal');if(!(b.bump>0))bad.push('order bump');
+ Object.keys(b.offers).forEach(function(k){if(!(b.offers[k].p>0))bad.push('preço do '+LBL[k]);if(!b.offers[k].name.trim())bad.push('nome do '+LBL[k])});
+ if(bad.length)return msg('Confira: '+bad.join(', ')+'.',1);
+ var d=diff(cur(),b);if(!d.length)return msg('Nada mudou.');
+ localStorage.setItem('am_config',JSON.stringify(b));var a=JSON.parse(localStorage.getItem('am_audit')||'[]');d.forEach(function(w){a.push({ts:Date.now(),what:w})});localStorage.setItem('am_audit',JSON.stringify(a.slice(-200)));
+ fill();msg('Publicado: '+d.length+(d.length>1?' alterações.':' alteração.'))};
+$('e-reset').onclick=function(){if(!confirm('Voltar todos os textos, preços e caminhos ao padrão?'))return;localStorage.removeItem('am_config');var a=JSON.parse(localStorage.getItem('am_audit')||'[]');a.push({ts:Date.now(),what:'Configuração restaurada ao padrão'});localStorage.setItem('am_audit',JSON.stringify(a));fill();msg('Padrão restaurado.')};
+document.addEventListener('change',function(e){if(e.target.closest('#tab-e'))path(read())});
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){var t=b.dataset.tab;document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b)});$('tab-m').hidden=t!=='m';$('tab-e').hidden=t!=='e';$('mctl').hidden=t!=='m';if(t==='e')fill()}});
+</script>
+</body></html>

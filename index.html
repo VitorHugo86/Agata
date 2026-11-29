@@ -420,7 +420,7 @@ footer .in{display:grid;gap:8px}
   <div class="price rv">
     <div class="ribbon">Condição desta página</div>
     <div class="was">Tudo isso somaria <s>R$ 358</s></div>
-    <div class="now">R$ 97<small> à vista</small></div>
+    <div class="now"><span class="cf-price">R$ 97</span><small> à vista</small></div>
     <div class="parc">ou 12x de R$ 9,74 no cartão</div>
     <a class="cta" href="#checkout" id="cta2">Sim, quero o meu acesso<small>Você recebe tudo no e-mail em instantes</small></a>
     <div class="pay"><span>Cartão</span><span>Pix</span><span>Garantia de 7 dias</span></div>
@@ -460,7 +460,7 @@ footer .in{display:grid;gap:8px}
 <section class="s g final"><div class="in" style="text-align:center">
   <div class="eyebrow rv">Última chamada desta página</div>
   <h2 class="h2 rv">A diferença entre continuar adivinhando e finalmente entender</h2>
-  <p class="lead rv">Acesso imediato à biblioteca completa por R$ 97, com 7 dias de garantia.</p>
+  <p class="lead rv">Acesso imediato à biblioteca completa por <span class="cf-price">R$ 97</span>, com 7 dias de garantia.</p>
   <a class="cta rv" href="#checkout">Quero meu acesso agora<small>Cartão ou Pix</small></a>
 </div></section>
 </div>
@@ -489,7 +489,7 @@ footer .in{display:grid;gap:8px}
         </div>
         <label class="bump" for="f-bump">
           <span class="bump-h"><input type="checkbox" id="f-bump"> Sim! Quero adicionar ao meu pedido</span>
-          <span class="bump-b"><span class="bump-cv">Guia de<br>mensagens</span><span><b>Guia de Mensagens Prontas por apenas R$ 27</b>Mais de 60 exemplos do que dizer quando ele some, responde seco ou muda de assunto. Oferta disponível só nesta página.</span></span>
+          <span class="bump-b"><span class="bump-cv">Guia de<br>mensagens</span><span><b>Guia de Mensagens Prontas por apenas <span class="cf-bump">R$ 27</span></b>Mais de 60 exemplos do que dizer quando ele some, responde seco ou muda de assunto. Oferta disponível só nesta página.</span></span>
         </label>
         <div class="box">
           <h2 class="bt"><span>2</span>Forma de pagamento</h2>
@@ -512,7 +512,7 @@ footer .in{display:grid;gap:8px}
       <aside class="sum">
         <div class="box">
           <div class="sum-p"><div class="mini-bk">O Segredo da Mente Masculina</div><div><b>O Segredo da Mente Masculina</b><span>Livro, audiobook, workbook e bônus</span></div></div>
-          <div class="lines"><div><span>Produto</span><span>R$ 97,00</span></div><div id="sum-bump" hidden><span>Guia de Mensagens Prontas</span><span>R$ 27,00</span></div><div class="tot"><span>Total</span><span id="sum-tot">R$ 97,00</span></div></div>
+          <div class="lines"><div><span>Produto</span><span class="cf-price2">R$ 97,00</span></div><div id="sum-bump" hidden><span>Guia de Mensagens Prontas</span><span class="cf-bump2">R$ 27,00</span></div><div class="tot"><span>Total</span><span id="sum-tot">R$ 97,00</span></div></div>
           <div class="guar-s"><div class="seal-s">7<small>dias</small></div><p>Se não for para você, devolvemos 100% do valor em até 7 dias.</p></div>
           <div class="tq-s"><div class="stars">★★★★★</div><p>"Comprei com medo e foi a melhor decisão do ano."</p><span>Aluna verificada</span></div>
         </div>
@@ -596,7 +596,7 @@ footer .in{display:grid;gap:8px}
   </div></div>
 </div>
 
-<div class="stickyc" id="sticky"><div class="in"><div class="t"><b>R$ 97 · acesso imediato</b>Garantia de 7 dias</div><a class="cta" href="#checkout">Quero acessar</a></div></div>
+<div class="stickyc" id="sticky"><div class="in"><div class="t"><b><span class="cf-price">R$ 97</span> · acesso imediato</b>Garantia de 7 dias</div><a class="cta" href="#checkout">Quero acessar</a></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -670,7 +670,10 @@ timer=setInterval(tick,250);show(0);
 (function(){
 var $=function(i){return document.getElementById(i)};
 var BRL=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
-var O={email:'',name:'',bump:false,pm:'card',items:[['O Segredo da Mente Masculina',97]],id:'#AM'+(4000+Math.floor(Math.random()*900)),owned:{main:1}};
+/* configuração editada no painel /admin (modo demonstração: fica no navegador) */
+var CFG={};try{CFG=JSON.parse(localStorage.getItem('am_config')||'{}')}catch(e){}
+var PRICE=+CFG.price||97,BUMP=+CFG.bump||27;
+var O={email:'',name:'',bump:false,pm:'card',items:[['O Segredo da Mente Masculina',PRICE]],id:'#AM'+(4000+Math.floor(Math.random()*900)),owned:{main:1}};
 /* =====================================================================
    MOTOR DE OFERTAS CONDICIONAIS (estratégia, seção 04)
    Cada oferta: produto, preço, para onde vai se aceitar (yes) e se recusar (no).
@@ -707,6 +710,14 @@ var OFFERS={
    cv:[['30 dias','#3a2d17']],
    list:['30 áudios diários de 5 minutos','Checklist semanal de progresso','Acesso na sua biblioteca'],noLabel:'Não, obrigada. Ir para meu acesso.'}
 };
+if(CFG.offers)Object.keys(CFG.offers).forEach(function(k){if(OFFERS[k])Object.assign(OFFERS[k],CFG.offers[k])});
+(function(){var f=function(v){return BRL(v).replace(',00','')};
+ document.querySelectorAll('.cf-price').forEach(function(e){e.textContent=f(PRICE)});document.querySelectorAll('.cf-bump').forEach(function(e){e.textContent=f(BUMP)});
+ document.querySelectorAll('.cf-price2').forEach(function(e){e.textContent=BRL(PRICE)});document.querySelectorAll('.cf-bump2').forEach(function(e){e.textContent=BRL(BUMP)});
+ var st=$('sum-tot');if(st)st.textContent=BRL(PRICE);
+ if(CFG.headline){var h=String(CFG.headline).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});$('h1').innerHTML=h.replace(/\*(.+?)\*/,'<span class="mk">$1</span>')}
+ if(CFG.sub){var sb=document.querySelector('#h1 + p, #h1 ~ .sub');if(sb)sb.textContent=CFG.sub}
+})();
 /* =====================================================================
    RASTREAMENTO (estratégia, seção 07). Eventos vão para window.dataLayer
    (GTM) e, se existir, para o Meta Pixel (fbq). Em modo demonstração,
@@ -740,8 +751,8 @@ function total(){return O.items.reduce(function(a,i){return a+i[1]},0)}
 var ckDone=false;
 function initCk(){
   if(ckDone)return;ckDone=true;
-  var inst=$('f-inst');for(var n=1;n<=12;n++){var o=document.createElement('option');o.textContent=n===1?'1x de '+BRL(97)+' (à vista)':n+'x de '+BRL(97*1.0399/n*(1+n*0.012));inst.appendChild(o)}
-  function upd(){O.bump=$('f-bump').checked;$('sum-bump').hidden=!O.bump;var t=97+(O.bump?27:0);$('sum-tot').textContent=BRL(t);
+  var inst=$('f-inst');for(var n=1;n<=12;n++){var o=document.createElement('option');o.textContent=n===1?'1x de '+BRL(PRICE)+' (à vista)':n+'x de '+BRL(PRICE*1.0399/n*(1+n*0.012));inst.appendChild(o)}
+  function upd(){O.bump=$('f-bump').checked;$('sum-bump').hidden=!O.bump;var t=PRICE+(O.bump?BUMP:0);$('sum-tot').textContent=BRL(t);
     O.pm=document.querySelector('input[name=pm]:checked').value;$('pay-card').hidden=O.pm!=='card';$('pay-pix').hidden=O.pm!=='pix';
     $('ck-btn-sub').textContent=(O.pm==='pix'?'Gerar Pix de ':'Pagar ')+BRL(t)+' · acesso imediato'}
   $('ckform').addEventListener('change',upd);upd();
@@ -752,13 +763,13 @@ function initCk(){
     var ok=['email','email2','name'].map(chk).every(Boolean);
     if(!ok){m.innerHTML='<div class="msg bad">Confira os campos marcados em vermelho.</div>';var f=document.querySelector('[aria-invalid="true"]');if(f)f.focus();return}
     O.email=$('f-email').value.trim();O.name=$('f-name').value.trim().split(/\s+/)[0];
-    O.items=[['O Segredo da Mente Masculina',97]];if(O.bump){O.items.push(['Guia de Mensagens Prontas',27]);O.owned.bump=1}
+    O.items=[['O Segredo da Mente Masculina',PRICE]];if(O.bump){O.items.push(['Guia de Mensagens Prontas',BUMP]);O.owned.bump=1}
     var b=$('ck-pay');b.classList.add('busy');b.firstChild.textContent='Processando pagamento…';
     setTimeout(function(){b.classList.remove('busy');b.firstChild.textContent='Finalizar compra';
       if(false){m.innerHTML='<div class="msg bad">O banco recusou o cartão e nada foi cobrado. Tente outro cartão ou pague com Pix.</div>';return}
       if(O.pm==='pix'){amTrack('PaymentPending',{value:total()});location.hash='pix'}
       else{amTrack('Purchase',{value:total(),order:O.id});location.hash='u1'}},1300)});
-  amTrack('InitiateCheckout',{value:97});
+  amTrack('InitiateCheckout',{value:PRICE});
 }
 /* pix */
 var pixT=null;
