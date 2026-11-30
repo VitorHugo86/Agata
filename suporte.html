@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suporte · Ágata Mazzadryl</title><meta name="description" content="Tire dúvidas sobre acesso, pagamento e reembolso."><meta name="theme-color" content="#0d0c0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23e1b45a' text-anchor='middle'%3EAM%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="/site.css"><script src="/site.js"></script><style>
+.ben{list-style:none;padding:0;margin:20px 0}.ben li{padding:8px 0 8px 30px;position:relative;color:#e2d9c8}.ben li:before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin:28px 0}
+.price{font:700 44px Georgia,serif;color:var(--gold2);margin:4px 0}.price small{font:400 16px 'Segoe UI',sans-serif;color:var(--soft)}
+.vid{aspect-ratio:16/9;background:linear-gradient(160deg,#2a2114,#0a0a0a);border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--soft);padding:20px;margin:22px 0}
+.vid b{display:block;color:var(--ink);font:700 22px Georgia,serif;margin-bottom:6px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}summary{cursor:pointer;font-weight:600}details p{margin:10px 0 0;color:#e2d9c8}
+form{display:grid;gap:12px;margin-top:16px}label.f{display:grid;gap:6px;font-size:15px;color:var(--soft)}
+input[type=text],input[type=email],textarea,select{background:#0f0e0b;border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--ink);font:inherit;font-size:17px;width:100%}textarea{min-height:130px}input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+.hint{color:var(--mute);font-size:13px;margin:0}.err{color:#e8a08f;font-size:14px;margin:0;min-height:1em}.okm{color:#8fd1a8}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:18px 0}
+.bk{border:1px solid var(--line);border-radius:12px;padding:16px;background:linear-gradient(160deg,var(--c,#3a2d17),#0a0a0a);min-height:140px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.bk:hover,.bk:focus-visible{border-color:var(--gold);outline:none}.bk small{color:var(--gold2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.bk b{font:700 18px/1.3 Georgia,serif}
+.bk.off{opacity:.55;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}
+[hidden]{display:none!important}
+</style></head><body>
+<header class="top"><a class="logo" href="/">AM<i>.</i></a><span>Ágata Mazzadryl</span><nav><a href="/descubra">Artigos</a><a href="/suporte">Suporte</a><a href="/membros">Minha conta</a></nav></header>
+<main>
+<p class="cat">Suporte</p><h1>Como podemos ajudar?</h1>
+<h2>Dúvidas frequentes</h2>
+<details><summary>Como recebo o acesso?</summary><p>Logo após a confirmação do pagamento, você acessa a biblioteca com o e-mail da compra.</p></details><details><summary>Posso pedir reembolso?</summary><p>Sim. Você tem 7 dias de garantia, com reembolso integral, conforme o Código de Defesa do Consumidor.</p></details><details><summary>Preciso comprar as ofertas extras?</summary><p>Não. Elas são opcionais e o acesso ao produto principal não depende delas.</p></details><details><summary>Funciona no celular?</summary><p>Sim. Tudo foi pensado para leitura e áudio no celular.</p></details><details><summary>Não recebi o acesso, e agora?</summary><p>Confira se usou o mesmo e-mail da compra e veja a caixa de spam. Se o problema continuar, escreva para nós abaixo.</p></details><details><summary>Como peço reembolso?</summary><p>Envie uma mensagem abaixo com o número do pedido, dentro de 7 dias após a compra.</p></details>
+<h2>Fale com a gente</h2>
+<form id="f" novalidate>
+<label class="f">Seu nome<input type="text" id="n" autocomplete="name"></label>
+<label class="f">E-mail da compra<input type="email" id="m" autocomplete="email"></label>
+<label class="f">Assunto<select id="s"><option>Acesso à biblioteca</option><option>Pagamento ou Pix</option><option>Reembolso</option><option>Outro assunto</option></select></label>
+<label class="f">Mensagem<textarea id="t"></textarea></label>
+<p class="err" id="err" role="alert"></p>
+<button class="btn" type="submit">Enviar mensagem</button>
+<p class="hint">Modo demonstração: a mensagem não é enviada a ninguém. Resposta em até 1 dia útil na versão real.</p>
+</form><p class="okm" id="ok" role="status" hidden>Mensagem registrada. Em breve responderemos por e-mail.</p>
+</main>
+<script>amTrack('PageView',{page:'suporte'});
+document.getElementById('f').onsubmit=function(ev){ev.preventDefault();var g=function(i){return document.getElementById(i)},er=g('err');
+ if(!g('n').value.trim()){er.textContent='Informe seu nome.';g('n').focus();return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g('m').value.trim())){er.textContent='Confira o e-mail: parece que falta algo.';g('m').focus();return}
+ if(g('t').value.trim().length<10){er.textContent='Conte um pouco mais para podermos ajudar.';g('t').focus();return}
+ try{var L=JSON.parse(localStorage.getItem('am_tickets')||'[]');L.push({ts:Date.now(),name:g('n').value.trim(),email:g('m').value.trim(),subject:g('s').value,msg:g('t').value.trim()});localStorage.setItem('am_tickets',JSON.stringify(L.slice(-200)))}catch(e){}
+ amTrack('SupportRequest',{subject:g('s').value});er.textContent='';g('f').hidden=true;g('ok').hidden=false};</script>
+<footer><a href="/termos">Termos de uso</a> · <a href="/privacidade">Privacidade</a> · <a href="/suporte">Suporte</a><br>Site em modo demonstração: nenhum pagamento é processado.<br>© 2026 Ágata Mazzadryl</footer></body></html>

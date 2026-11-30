@@ -13,5 +13,5 @@
   /* leva a origem adiante nos links para a VSL */
   window.amVsl=function(extra){var q=new URLSearchParams(Object.assign({},U,extra||{}));return '/?'+q.toString()};
   document.addEventListener('click',function(e){var a=e.target.closest('a[data-vsl]');if(!a)return;e.preventDefault();
-    amTrack('CTAClick',{from:location.pathname});location.href=amVsl(JSON.parse(a.getAttribute('data-vsl')||'{}'))});
+    amTrack('CTAClick',{from:location.pathname});location.href=amVsl(JSON.parse(a.getAttribute('data-vsl')||'{}'))+(a.getAttribute('data-hash')||'')});
 })();

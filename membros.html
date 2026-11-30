@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha conta · Ágata Mazzadryl</title><meta name="description" content="Acesse sua biblioteca."><meta name="robots" content="noindex"><meta name="theme-color" content="#0d0c0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23e1b45a' text-anchor='middle'%3EAM%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="/site.css"><script src="/site.js"></script><style>
+.ben{list-style:none;padding:0;margin:20px 0}.ben li{padding:8px 0 8px 30px;position:relative;color:#e2d9c8}.ben li:before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin:28px 0}
+.price{font:700 44px Georgia,serif;color:var(--gold2);margin:4px 0}.price small{font:400 16px 'Segoe UI',sans-serif;color:var(--soft)}
+.vid{aspect-ratio:16/9;background:linear-gradient(160deg,#2a2114,#0a0a0a);border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--soft);padding:20px;margin:22px 0}
+.vid b{display:block;color:var(--ink);font:700 22px Georgia,serif;margin-bottom:6px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}summary{cursor:pointer;font-weight:600}details p{margin:10px 0 0;color:#e2d9c8}
+form{display:grid;gap:12px;margin-top:16px}label.f{display:grid;gap:6px;font-size:15px;color:var(--soft)}
+input[type=text],input[type=email],textarea,select{background:#0f0e0b;border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--ink);font:inherit;font-size:17px;width:100%}textarea{min-height:130px}input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+.hint{color:var(--mute);font-size:13px;margin:0}.err{color:#e8a08f;font-size:14px;margin:0;min-height:1em}.okm{color:#8fd1a8}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:18px 0}
+.bk{border:1px solid var(--line);border-radius:12px;padding:16px;background:linear-gradient(160deg,var(--c,#3a2d17),#0a0a0a);min-height:140px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.bk:hover,.bk:focus-visible{border-color:var(--gold);outline:none}.bk small{color:var(--gold2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.bk b{font:700 18px/1.3 Georgia,serif}
+.bk.off{opacity:.55;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}
+[hidden]{display:none!important}
+</style></head><body>
+<header class="top"><a class="logo" href="/">AM<i>.</i></a><span>Ágata Mazzadryl</span><nav><a href="/descubra">Artigos</a><a href="/suporte">Suporte</a><a href="/membros">Minha conta</a></nav></header>
+<main>
+<section id="login"><p class="cat">Área de membros</p><h1>Acesse sua biblioteca</h1>
+<p style="color:var(--soft)">Use o e-mail da sua compra. Em modo demonstração, só funcionam compras feitas neste navegador.</p>
+<form id="lf" novalidate><label class="f">E-mail da compra<input type="email" id="le" autocomplete="email"></label><p class="err" id="lerr" role="alert"></p><button class="btn" type="submit">Entrar</button>
+<p class="hint">Na versão real: login com senha ou link por e-mail, e recuperação de senha.</p></form></section>
+<section id="area" hidden><p class="cat">Minha biblioteca</p><h1 id="hi"></h1><div class="shelf" id="shelf"></div>
+<div class="box" id="reader" hidden><h2 style="margin-top:0" id="rt"></h2><p id="rb" style="color:#e2d9c8"></p><p class="hint">Conteúdo de exemplo. O conteúdo real será publicado pela equipe da Ágata.</p></div>
+<h2>Histórico de compras</h2><div style="overflow-x:auto"><table id="hist"></table></div>
+<p style="margin-top:20px"><a href="/suporte">Preciso de ajuda</a> · <button class="btn ghost" id="out" style="padding:8px 16px;font-size:14px">Sair</button></p></section>
+</main>
+<script>amTrack('PageView',{page:'membros'});
+var CAT={"main": [["Livro · 17 módulos", "O Segredo da Mente Masculina", "#c99a3c"], ["Audiobook", "Na voz da Ágata", "#3a2d17"], ["Workbook", "7 dias para a proximidade", "#c9431f"], ["Bônus", "Guia de mensagens", "#6b5120"]], "bump": [["Extra", "Guia de Mensagens Prontas", "#5c4318"]]},g=function(i){return document.getElementById(i)};
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function orders(em){try{return JSON.parse(localStorage.getItem('am_orders')||'[]').filter(function(o){return (o.email||'').toLowerCase()===em.toLowerCase()})}catch(e){return []}}
+function show(em){var os=orders(em),paid=os.filter(function(o){return o.status==='paid'});
+ if(!paid.length){g('lerr').textContent=os.length?'Seu pagamento ainda está pendente. O acesso é liberado após a confirmação.':'Não encontramos uma compra com esse e-mail.';return false}
+ var own={},name=paid[0].name||'';paid.forEach(function(o){o.items.forEach(function(i){if(!i.refunded)own[i.key]=i.name})});
+ g('hi').textContent='Olá, '+(name||'querida');var cards=[];
+ Object.keys(own).forEach(function(k){(CAT[k]||[['Extra',own[k],'#3a2d17']]).forEach(function(c){cards.push('<button type="button" class="bk" style="--c:'+c[2]+'" data-t="'+esc(c[1])+'"><small>'+esc(c[0])+'</small><b>'+esc(c[1])+'</b></button>')})});
+ g('shelf').innerHTML=cards.length?cards.join(''):'<p class="hint">Nenhum item liberado no momento.</p>';
+ g('hist').innerHTML='<tr><th>Data</th><th>Pedido</th><th>Item</th><th>Situação</th></tr>'+[].concat.apply([],paid.map(function(o){return o.items.map(function(i){return '<tr><td>'+new Date(o.ts).toLocaleDateString('pt-BR')+'</td><td>'+esc(o.id)+'</td><td>'+esc(i.name)+'</td><td>'+(i.refunded?'Reembolsado':'Ativo')+'</td></tr>'})})).join('');
+ g('login').hidden=true;g('area').hidden=false;sessionStorage.setItem('am_member',em);return true}
+g('lf').onsubmit=function(ev){ev.preventDefault();var em=g('le').value.trim();g('lerr').textContent='';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){g('lerr').textContent='Confira o e-mail: parece que falta algo.';return}show(em)};
+g('shelf').onclick=function(ev){var b=ev.target.closest('.bk');if(!b)return;g('rt').textContent=b.dataset.t;g('rb').textContent='Antes de qualquer conversa importante, pergunte a si mesma: eu quero ser ouvida ou quero vencer? A resposta muda o tom, as palavras e, principalmente, a reação dele.';g('reader').hidden=false;g('reader').scrollIntoView({behavior:'smooth',block:'nearest'})};
+g('out').onclick=function(){sessionStorage.removeItem('am_member');location.reload()};
+var m=sessionStorage.getItem('am_member');if(m)show(m);</script>
+<footer><a href="/termos">Termos de uso</a> · <a href="/privacidade">Privacidade</a> · <a href="/suporte">Suporte</a><br>Site em modo demonstração: nenhum pagamento é processado.<br>© 2026 Ágata Mazzadryl</footer></body></html>
